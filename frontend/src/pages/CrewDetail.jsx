@@ -134,7 +134,7 @@ const CrewDetail = ({ user }) => {
                             <p style={{ color: 'var(--text-muted)', fontSize: '1.1rem', maxWidth: '600px' }}>{crew.description || "No description provided for this crew."}</p>
                         </div>
 
-                        <div style={{ background: 'rgba(0,0,0,0.3)', padding: '1rem 1.5rem', borderRadius: '12px', border: '1px solid var(--glass-border)', display: 'flex', flexDirection: 'column', gap: '8px', minWidth: '200px' }}>
+                        <div style={{ background: 'var(--bg-main)', padding: '1rem 1.5rem', borderRadius: '12px', border: '1px solid var(--glass-border)', display: 'flex', flexDirection: 'column', gap: '8px', minWidth: '200px' }}>
                             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem', fontSize: '0.9rem' }}>
                                 <span style={{ color: 'var(--text-muted)' }}><Hash size={14} style={{ display: 'inline', verticalAlign: 'middle', marginRight: '4px' }} />Invite Code:&nbsp;</span>
                                 <span style={{ color: 'var(--primary-accent)', fontWeight: 'bold', letterSpacing: '2px' }}>{crew.inviteCode}</span>
@@ -225,7 +225,7 @@ const CrewDetail = ({ user }) => {
                                 </div>
 
                                 <div style={{ textAlign: 'right' }}>
-                                    <div style={{ fontSize: '1.25rem', fontWeight: 'bold', color: 'white' }}>
+                                    <div style={{ fontSize: '1.25rem', fontWeight: 'bold', color: 'var(--text-main)' }}>
                                         {(member.totalStudyHours || 0).toFixed(1)}
                                     </div>
                                     <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Hours</div>

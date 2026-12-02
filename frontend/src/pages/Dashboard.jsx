@@ -4,8 +4,11 @@ import { useNavigate } from 'react-router-dom';
 import { collection, query, where, getDocs, doc, getDoc, updateDoc, arrayUnion, arrayRemove, addDoc, serverTimestamp, onSnapshot, writeBatch } from 'firebase/firestore';
 import { db } from '../firebase';
 import { BarChart, Bar, XAxis, YAxis, Tooltip as RechartsTooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from 'recharts';
-import { Users, Search, Activity, Trophy, UserPlus, Check, X, Clock, UserMinus, Medal, Star, Crown, Info, Inbox, Sun, Cloud, CloudRain, Sunrise } from 'lucide-react';
+import { Users, Search, Trophy, UserPlus, Check, X, Clock, UserMinus, Medal, Star, Crown, Info, Inbox, Sun, Cloud, CloudRain, Sunrise } from 'lucide-react';
+import DashboardGardenBanner from '../components/DashboardGardenBanner';
+import DashboardPetCard from '../components/DashboardPetCard';
 import { getBorderClass } from '../utils/borders';
+import './dashboard.css';
 
 const RANK_BORDER_REWARDS = [
     { title: 'Silver Scholar', color: '#cbd5e1', unlockAt: 5 },
@@ -379,13 +382,14 @@ const Dashboard = ({ user }) => {
     const quizStats = userData?.quizStats || { correct: 0, total: 0 };
     const incorrect = Math.max(0, quizStats.total - quizStats.correct);
     const pieData = quizStats.total > 0 ? [
-        { name: 'Correct', value: quizStats.correct, color: '#10b981' }, // emerald-500
-        { name: 'Incorrect', value: incorrect, color: '#ef4444' } // red-500
+        { name: 'Correct', value: quizStats.correct, color: '#3c7757' },
+        { name: 'Incorrect', value: incorrect, color: '#b47754' }
     ] : [
-        { name: 'No Data', value: 1, color: '#334155' } // slate-700
+        { name: 'No Data', value: 1, color: 'var(--theme-hover)' }
     ];
     // Use real weekly data instead of mock
     const barData = weeklyData;
+    const hasWeeklyHours = barData.some(day => day.hours > 0);
 
     // Helper to format last active status
     const getStatusStr = (lastActiveTimeStr) => {
@@ -430,113 +434,56 @@ const Dashboard = ({ user }) => {
     };
 
     return (
-        <div className="fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
-
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem' }}>
+        <div className="workspace-dashboard">
+            <header className="dashboard-header">
                 <div>
-                    <h2 className="text-gradient" style={{ margin: 0, fontSize: '2.5rem', marginBottom: '0.25rem' }}>
-                        Hello, {userData?.username || user?.email?.split('@')[0]}!
-                    </h2>
-                    <p style={{ color: 'var(--text-muted)', fontSize: '1.1rem', margin: 0 }}>
-                        Ready to crush your study goals today?
-                    </p>
+                    <h1>Dashboard</h1>
+                    <p>{currentTime.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' })}</p>
                 </div>
-
-                <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                    {/* Welcome Widget: Date, Time, Weather */}
-                    <div className="glass-card" style={{ display: 'flex', alignItems: 'center', gap: '1.5rem', padding: '0.75rem 1.5rem', margin: 0, borderRadius: '20px' }}>
-                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', borderRight: '1px solid var(--glass-border)', paddingRight: '1.5rem' }}>
-                            <span style={{ fontSize: '1.25rem', fontWeight: 'bold', color: 'var(--text-main)', fontVariantNumeric: 'tabular-nums' }}>
-                                {currentTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+                <div className="dashboard-header-tools">
+                    <div className="dashboard-clock">
+                        <time>{currentTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</time>
+                        {weather && (
+                            <span className="dashboard-weather" title={locationName || undefined}>
+                                {renderWeatherIcon(weather.weathercode)} {Math.round(weather.temperature)}&deg;C
                             </span>
-                            <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-                                {currentTime.toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' })}
-                            </span>
-                        </div>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                            {weather ? renderWeatherIcon(weather.weathercode) : <Sunrise size={24} color="var(--text-muted)" />}
-                            <div style={{ display: 'flex', flexDirection: 'column' }}>
-                                <span style={{ fontSize: '1.2rem', fontWeight: 'bold', color: 'var(--text-main)' }}>
-                                    {weather ? `${Math.round(weather.temperature)}°C` : '--°C'}
-                                </span>
-                                {locationName && (
-                                    <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', whiteSpace: 'nowrap', maxWidth: '100px', overflow: 'hidden', textOverflow: 'ellipsis' }} title={locationName}>
-                                        {locationName}
-                                    </span>
-                                )}
-                            </div>
-                        </div>
+                        )}
                     </div>
+                    <button type="button" className="dashboard-mailbox btn-secondary" onClick={() => setShowMailboxModal(true)} title="Mailbox" aria-label={unreadMailCount ? `Mailbox, ${unreadMailCount} unread` : 'Mailbox'}>
+                        <Inbox size={21} aria-hidden="true" />
+                        {unreadMailCount > 0 && <span className="dashboard-mail-count">{unreadMailCount}</span>}
+                    </button>
+                </div>
+            </header>
 
-                    <div style={{ position: 'relative' }}>
-                        <button onClick={() => setShowMailboxModal(true)} style={{ background: 'rgba(255,255,255,0.1)', border: 'none', padding: '0.75rem', borderRadius: '50%', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', transition: 'background 0.2s', width: '50px', height: '50px' }} onMouseEnter={(e) => e.currentTarget.style.background = 'rgba(255,255,255,0.2)'} onMouseLeave={(e) => e.currentTarget.style.background = 'rgba(255,255,255,0.1)'} title="Mailbox">
-                            <Inbox size={24} />
-                            {unreadMailCount > 0 && (
-                                <span style={{ position: 'absolute', top: '0', right: '0', background: 'var(--danger)', color: 'white', fontSize: '0.8rem', padding: '2px 6px', borderRadius: '99px', fontWeight: 'bold' }}>
-                                    {unreadMailCount}
-                                </span>
-                            )}
-                        </button>
-                    </div>
-                </div>
-            </div>
+            <DashboardGardenBanner userId={user.uid} />
 
-            {/* Top Banner Stats */}
-            <div style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap' }}>
-                <div className="glass-card" style={{ flex: '1 1 200px', display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                    <div style={{ padding: '15px', borderRadius: '50%', background: 'rgba(99, 102, 241, 0.2)' }}>
-                        <Activity size={32} color="var(--primary-accent)" />
-                    </div>
-                    <div>
-                        <p style={{ color: 'var(--text-muted)' }}>Total Focus Time</p>
-                        <h2 className="text-gradient" style={{ fontSize: '2rem' }}>{studyHours} hrs</h2>
-                    </div>
-                </div>
-                <div className="glass-card" style={{ flex: '1 1 200px', display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                    <div style={{ padding: '15px', borderRadius: '50%', background: 'rgba(236, 72, 153, 0.2)' }}>
-                        <Trophy size={32} color="var(--secondary-accent)" />
-                    </div>
-                    <div>
-                        <p style={{ color: 'var(--text-muted)' }}>Avg Quiz Score</p>
-                        <h2 className="text-gradient" style={{ fontSize: '2rem' }}>
-                            {quizStats.total > 0 ? Math.round((quizStats.correct / quizStats.total) * 100) : 0}%
-                        </h2>
-                    </div>
-                </div>
-                <div className="glass-card" style={{ flex: '1 1 200px', display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                    <div style={{ padding: '15px', borderRadius: '50%', background: 'rgba(16, 185, 129, 0.2)' }}>
-                        <Users size={32} color="var(--success)" />
-                    </div>
-                    <div>
-                        <p style={{ color: 'var(--text-muted)' }}>Study Friends</p>
-                        <h2 className="text-gradient" style={{ fontSize: '2rem' }}>{friendsList.length}</h2>
-                    </div>
-                </div>
-            </div>
+            <DashboardPetCard userId={user.uid} />
+
+            <dl className="dashboard-metrics" aria-label="Study overview">
+                <div><dt>Total focus time</dt><dd>{studyHours} <span>hrs</span></dd></div>
+                <div><dt>Avg. quiz score</dt><dd>{quizStats.total > 0 ? Math.round((quizStats.correct / quizStats.total) * 100) + '%' : '0%'}</dd></div>
+                <div><dt>Study friends</dt><dd>{friendsList.length}</dd></div>
+            </dl>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
 
                 {/* Top Row: Study Hours & Friends List */}
-                <div style={{ display: 'flex', gap: '2rem', flexWrap: 'wrap', alignItems: 'stretch' }}>
+                <div className="dashboard-data-row">
 
                     {/* Study Hours Chart */}
                     <div className="glass-card" style={{ flex: '2 1 500px', display: 'flex', flexDirection: 'column' }}>
-                        <h3 style={{ marginBottom: '1.5rem', color: 'var(--text-main)' }}>Study Hours (Past 7 Days)</h3>
-                        <div style={{ height: '300px', width: '100%', flex: 1 }}>
+                        <h3 className="dashboard-chart-heading">Study hours <span>Past 7 days</span></h3>
+                        <div className="dashboard-weekly-chart">
                             <ResponsiveContainer width="100%" height="100%">
                                 <BarChart data={barData}>
                                     <XAxis dataKey="name" stroke="var(--text-muted)" />
                                     <YAxis stroke="var(--text-muted)" />
-                                    <RechartsTooltip cursor={{ fill: 'rgba(255,255,255,0.05)' }} contentStyle={{ backgroundColor: 'var(--bg-primary)', border: '1px solid var(--glass-border)', borderRadius: '8px', color: 'var(--text-main)' }} />
-                                    <Bar dataKey="hours" fill="url(#colorG)" radius={[6, 6, 0, 0]} />
-                                    <defs>
-                                        <linearGradient id="colorG" x1="0" y1="0" x2="0" y2="1">
-                                            <stop offset="5%" stopColor="var(--primary-accent)" stopOpacity={0.8} />
-                                            <stop offset="95%" stopColor="var(--secondary-accent)" stopOpacity={0.8} />
-                                        </linearGradient>
-                                    </defs>
+                                    <RechartsTooltip cursor={{ fill: 'var(--theme-hover)' }} contentStyle={{ backgroundColor: 'var(--bg-primary)', border: '1px solid var(--glass-border)', borderRadius: '8px', color: 'var(--text-main)' }} />
+                                    <Bar dataKey="hours" name="Focus hours" fill="var(--theme-progress)" radius={[5, 5, 0, 0]} />
                                 </BarChart>
                             </ResponsiveContainer>
+                            {!hasWeeklyHours && <p className="dashboard-chart-empty">No focus time logged this week.</p>}
                         </div>
                     </div>
 
@@ -556,7 +503,7 @@ const Dashboard = ({ user }) => {
 
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
                                     {pendingRequests.map(req => (
-                                        <div key={req.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1rem', background: 'rgba(99, 102, 241, 0.1)', borderRadius: '12px', border: '1px solid var(--primary-glow)' }}>
+                                        <div key={req.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1rem', background: 'var(--bg-main)', borderRadius: '12px', border: '1px solid var(--primary-glow)' }}>
                                             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                                                 <div style={{ width: '40px', height: '40px', borderRadius: '50%', background: 'linear-gradient(135deg, var(--primary-accent), var(--secondary-accent))', display: 'flex', justifyContent: 'center', alignItems: 'center', color: 'white', fontWeight: 'bold', overflow: 'hidden' }}>
                                                     {req.senderPhoto ? <img src={req.senderPhoto} alt="avatar" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : req.senderName?.charAt(0).toUpperCase()}
@@ -595,13 +542,13 @@ const Dashboard = ({ user }) => {
                                 onChange={(e) => setSearchUsername(e.target.value)}
                                 required
                             />
-                            <button type="submit" className="btn-secondary" style={{ padding: '0 1rem' }} disabled={loadingSearch}>
+                            <button type="submit" className="btn-secondary" style={{ padding: '0 1rem' }} aria-label="Search for a friend" disabled={loadingSearch}>
                                 <Search size={20} />
                             </button>
                         </form>
 
                         {searchResult && (
-                            <div className="fade-in" style={{ padding: '1rem', background: 'rgba(255,255,255,0.05)', borderRadius: '12px', border: '1px solid var(--primary-glow)', marginBottom: '1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                            <div className="fade-in" style={{ padding: '1rem', background: 'var(--bg-main)', borderRadius: '12px', border: '1px solid var(--primary-glow)', marginBottom: '1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                 {searchResult.error ? (
                                     <p style={{ color: 'var(--danger)', margin: 0 }}>{searchResult.error}</p>
                                 ) : (
@@ -620,7 +567,7 @@ const Dashboard = ({ user }) => {
                                                         padding: '2px 6px',
                                                         borderRadius: '4px',
                                                         background: `${getRankInfo(parseFloat(searchResult.totalStudyHours || 0)).color}22`,
-                                                        color: getRankInfo(parseFloat(searchResult.totalStudyHours || 0)).color,
+                                                        color: 'var(--text-main)',
                                                         border: `1px solid ${getRankInfo(parseFloat(searchResult.totalStudyHours || 0)).color}44`,
                                                         whiteSpace: 'nowrap'
                                                     }}>
@@ -638,7 +585,7 @@ const Dashboard = ({ user }) => {
                             </div>
                         )}
 
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                        <div className="dashboard-friends-list">
                             {friendsList.length === 0 && (
                                 <p style={{ color: 'var(--text-muted)', textAlign: 'center', padding: '1rem 0' }}>You have no friends yet.</p>
                             )}
@@ -647,7 +594,7 @@ const Dashboard = ({ user }) => {
                                 const rank = getRankInfo(parseFloat(friend.totalStudyHours || 0));
 
                                 return (
-                                    <div key={friend.uid} className="fade-in" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1rem', background: 'rgba(255,255,255,0.02)', borderRadius: '12px', border: '1px solid var(--glass-border)' }}>
+                                    <div key={friend.uid} className="dashboard-friend-row">
                                         <div
                                             onClick={() => navigate(`/friend/${friend.uid}`)}
                                             style={{ display: 'flex', alignItems: 'center', gap: '12px', cursor: 'pointer' }}
@@ -670,7 +617,7 @@ const Dashboard = ({ user }) => {
                                                         padding: '2px 6px',
                                                         borderRadius: '4px',
                                                         background: `${rank.color}22`,
-                                                        color: rank.color,
+                                                        color: 'var(--text-main)',
                                                         border: `1px solid ${rank.color}44`,
                                                         whiteSpace: 'nowrap'
                                                     }}>
@@ -695,7 +642,7 @@ const Dashboard = ({ user }) => {
                 </div>
 
                 {/* Bottom Row: AI Quiz Accuracy & My Rank */}
-                <div style={{ display: 'flex', gap: '2rem', flexWrap: 'wrap', alignItems: 'stretch' }}>
+                <div className="dashboard-data-row">
 
                     {/* AI Quiz Accuracy */}
                     <div className="glass-card" style={{ flex: '2 1 500px', display: 'flex', alignItems: 'center', minHeight: '300px' }}>
@@ -703,7 +650,7 @@ const Dashboard = ({ user }) => {
                             <h3 style={{ marginBottom: '0.5rem', color: 'var(--text-main)' }}>AI Quiz Accuracy</h3>
                             <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem' }}>Your cumulative performance across all generated MCQs.</p>
                         </div>
-                        <div style={{ flex: 1, height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                        <div style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                             <div style={{ height: '200px', width: '100%', position: 'relative' }}>
                                 <ResponsiveContainer width="100%" height="100%">
                                     <PieChart>
@@ -731,14 +678,14 @@ const Dashboard = ({ user }) => {
                                             {pieData.map((entry, index) => <Cell key={`cell-${index}`} fill={entry.color} />)}
                                         </Pie>
                                         <RechartsTooltip
-                                            contentStyle={{ backgroundColor: 'var(--bg-primary)', border: '1px solid var(--glass-border)', borderRadius: '8px', color: '#ffffff' }}
-                                            itemStyle={{ color: '#ffffff' }}
+                                            contentStyle={{ backgroundColor: 'var(--bg-primary)', border: '1px solid var(--glass-border)', borderRadius: '8px', color: 'var(--text-main)' }}
+                                            itemStyle={{ color: 'var(--text-main)' }}
                                             formatter={(value, name) => [
                                                 quizStats.total === 0 ? '0' : value,
                                                 name
                                             ]}
                                         />
-                                        <Legend verticalAlign="bottom" height={36} iconType="circle" wrapperStyle={{ color: '#ffffff' }} formatter={(value) => <span style={{ color: '#ffffff' }}>{value}</span>} />
+                                        <Legend verticalAlign="bottom" height={36} iconType="circle" formatter={(value) => <span style={{ color: 'var(--text-main)' }}>{value}</span>} />
                                     </PieChart>
                                 </ResponsiveContainer>
                                 {quizStats.total === 0 && (
@@ -766,7 +713,7 @@ const Dashboard = ({ user }) => {
                             display: 'flex',
                             alignItems: 'center',
                             gap: '1rem',
-                            background: 'rgba(0,0,0,0.2)',
+                            background: 'var(--bg-main)',
                             padding: '1rem 1.5rem',
                             borderRadius: '16px',
                             border: '1px solid var(--glass-border)',
@@ -781,21 +728,21 @@ const Dashboard = ({ user }) => {
                             </div>
                             <div>
                                 <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem' }}>Current Status</p>
-                                <h3 style={{ color: userRank.color, fontSize: '1.25rem', margin: 0 }}>{userRank.title}</h3>
+                                <h3 style={{ color: 'var(--text-main)', fontSize: '1.25rem', margin: 0 }}>{userRank.title}</h3>
                             </div>
                         </div>
 
                         <div>
                             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem', fontSize: '0.875rem' }}>
-                                <span style={{ color: 'var(--text-muted)' }}>Focus: <span style={{ color: 'white' }}>{parseFloat(studyHours).toFixed(1)} hrs</span></span>
+                                <span style={{ color: 'var(--text-muted)' }}>Focus: <span style={{ color: 'var(--text-main)' }}>{parseFloat(studyHours).toFixed(1)} hrs</span></span>
                                 {userRank.nextAt && (
-                                    <span style={{ color: 'var(--text-muted)' }}>Next: <span style={{ color: 'white' }}>{userRank.nextAt} hrs</span></span>
+                                    <span style={{ color: 'var(--text-muted)' }}>Next: <span style={{ color: 'var(--text-main)' }}>{userRank.nextAt} hrs</span></span>
                                 )}
                             </div>
                             <div style={{
                                 width: '100%',
                                 height: '10px',
-                                background: 'rgba(0,0,0,0.4)',
+                                background: 'var(--bg-main)',
                                 borderRadius: '99px',
                                 overflow: 'hidden',
                                 position: 'relative'
@@ -844,14 +791,14 @@ const Dashboard = ({ user }) => {
                             Level up your rank by accumulating focus time. Each new rank unlocks an exclusive border reward sent straight to your Inbox!
                         </p>
 
-                        <div style={{ marginBottom: '2rem', padding: '1rem', background: 'rgba(255,255,255,0.05)', borderRadius: '12px', border: '1px solid var(--glass-border)' }}>
+                        <div style={{ marginBottom: '2rem', padding: '1rem', background: 'var(--bg-main)', borderRadius: '12px', border: '1px solid var(--glass-border)' }}>
                             <p style={{ margin: '0 0 0.5rem 0', color: 'var(--text-main)', fontSize: '0.9rem', textAlign: 'center' }}>
                                 <strong>Your Progress:</strong> {parseFloat(studyHours).toFixed(1)} hrs focused
                             </p>
                             <div style={{
                                 width: '100%',
                                 height: '12px',
-                                background: 'rgba(0,0,0,0.4)',
+                                background: 'var(--bg-main)',
                                 borderRadius: '99px',
                                 overflow: 'hidden',
                                 position: 'relative'
@@ -884,7 +831,7 @@ const Dashboard = ({ user }) => {
                             ].map((tier, idx) => (
                                 <div key={idx} style={{
                                     display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                                    padding: '1rem', background: 'rgba(0,0,0,0.2)', borderRadius: '12px',
+                                    padding: '1rem', background: 'var(--bg-main)', borderRadius: '12px',
                                     border: `1px solid ${tier.color}44`
                                 }}>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
@@ -898,7 +845,7 @@ const Dashboard = ({ user }) => {
                                         }}>
                                             {tier.icon}
                                         </div>
-                                        <h4 style={{ color: tier.color, margin: 0, fontSize: '1.1rem' }}>{tier.title}</h4>
+                                        <h4 style={{ color: 'var(--text-main)', margin: 0, fontSize: '1.1rem' }}>{tier.title}</h4>
                                     </div>
                                     <span style={{ color: 'var(--text-muted)', fontSize: '0.9rem', fontWeight: 'bold' }}>{tier.req}</span>
                                 </div>
@@ -928,7 +875,7 @@ const Dashboard = ({ user }) => {
                         ) : (
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                                 {userData.mailbox.map(mail => (
-                                    <div key={mail.id} style={{ padding: '1.25rem', background: 'rgba(0,0,0,0.2)', borderRadius: '12px', border: `1px solid ${mail.claimed ? 'var(--glass-border)' : mail.rewardHex + '66'}`, opacity: mail.claimed ? 0.7 : 1, transition: 'transform 0.2s', filter: mail.claimed ? 'grayscale(0.5)' : 'none' }}>
+                                    <div key={mail.id} style={{ padding: '1.25rem', background: 'var(--bg-main)', borderRadius: '12px', border: `1px solid ${mail.claimed ? 'var(--glass-border)' : mail.rewardHex + '66'}`, opacity: mail.claimed ? 0.7 : 1, transition: 'transform 0.2s', filter: mail.claimed ? 'grayscale(0.5)' : 'none' }}>
                                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1rem' }}>
                                             <div>
                                                 <h4 style={{ margin: '0 0 0.5rem 0', color: mail.claimed ? 'var(--text-muted)' : 'var(--text-main)', fontSize: '1.2rem', display: 'flex', alignItems: 'center', gap: '8px' }}>

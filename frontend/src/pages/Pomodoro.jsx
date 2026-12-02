@@ -1,9 +1,17 @@
 /* eslint-disable */
 import React, { useState, useEffect, useRef } from 'react';
-import { Play, Pause, RotateCcw, Coffee, Brain, History, Trash2, Download, Settings, X, Save, BellOff, Users, Copy, LogIn, LogOut } from 'lucide-react';
+import { useOutletContext } from 'react-router-dom';
+import { Play, Pause, RotateCcw, Coffee, Brain, History, Trash2, Download, Settings, X, Save, Bell, Users, Copy, LogIn, LogOut, Maximize, Minimize, Check } from 'lucide-react';
 import { doc, getDoc, updateDoc, arrayUnion, collection, addDoc, getDocs, query, orderBy, deleteDoc, setDoc, onSnapshot, serverTimestamp, deleteField } from 'firebase/firestore';
 import { db } from '../firebase';
 import html2pdf from 'html2pdf.js';
+import FocusGarden from '../components/FocusGarden';
+import FocusPlant from '../components/FocusPlant';
+import FocusPetBuddy from '../components/FocusPetBuddy';
+import TimerAlertSettings from '../components/TimerAlertSettings';
+import { getGrowthProgress } from '../utils/focusGarden';
+import { WORKSPACE_THEMES } from '../utils/workspaceTheme';
+import { createTimerAudio, loadTimerAlertPreferences, saveTimerAlertPreferences, showDesktopTimerAlert } from '../utils/timerAlerts';
 
 const POMODORO_STATE_KEY = 'pomodoroState';
 
@@ -23,6 +31,7 @@ const generateRoomCode = () => {
 };
 
 const Pomodoro = ({ user }) => {
+    const { theme, changeTheme } = useOutletContext();
     const [focusMinutes, setFocusMinutes] = useState(25);
     const [shortBreakMinutes, setShortBreakMinutes] = useState(5);
     const [longBreakMinutes, setLongBreakMinutes] = useState(15);
@@ -38,10 +47,12 @@ const Pomodoro = ({ user }) => {
     const [timerMode, setTimerMode] = useState('focus'); // 'focus', 'shortBreak', 'longBreak'
     const [sessionCount, setSessionCount] = useState(0);
     const [focusHistory, setFocusHistory] = useState([]);
+    const [historyStatus, setHistoryStatus] = useState('loading');
     const timerRef = useRef(null);
     const targetEndTimeRef = useRef(null);
-    const ringingIntervalRef = useRef(null);
-    const [isAlarmRinging, setIsAlarmRinging] = useState(false);
+    const timerAudio = useRef(null);
+    const [alertPreferences, setAlertPreferences] = useState(() => loadTimerAlertPreferences(user?.uid));
+    const [completionAlert, setCompletionAlert] = useState('');
     const [roomCodeInput, setRoomCodeInput] = useState('');
     const [activeRoomCode, setActiveRoomCode] = useState('');
     const [activeRoom, setActiveRoom] = useState(null);
@@ -51,6 +62,55 @@ const Pomodoro = ({ user }) => {
     // Circular Drag Timer States
     const svgRef = useRef(null);
     const [isDragging, setIsDragging] = useState(false);
+
+    const timerDialogRef = useRef(null);
+    const expandButtonRef = useRef(null);
+    const restoreExpandFocus = useRef(false);
+    const [isExpanded, setIsExpanded] = useState(false);
+    const expandLabel = isExpanded ? 'Collapse timer' : 'Expand timer';
+
+    useEffect(() => {
+        saveTimerAlertPreferences(user?.uid, alertPreferences);
+    }, [user?.uid, alertPreferences]);
+
+    useEffect(() => () => timerAudio.current?.dispose(), []);
+
+    const getTimerAudio = () => timerAudio.current ??= createTimerAudio();
+    const changeAlertPreferences = (changes) => {
+        if (changes.sound) {
+            timerAudio.current?.stop();
+            if (changes.sound !== 'silent') void getTimerAudio().unlock();
+        }
+        setAlertPreferences(current => ({ ...current, ...changes }));
+    };
+
+    const dismissAlert = () => {
+        setCompletionAlert('');
+        timerAudio.current?.stop();
+    };
+
+    useEffect(() => {
+        if (isExpanded && timerDialogRef.current && !timerDialogRef.current.open) {
+            timerDialogRef.current.showModal();
+            expandButtonRef.current?.focus();
+        } else if (!isExpanded && restoreExpandFocus.current) {
+            restoreExpandFocus.current = false;
+            expandButtonRef.current?.focus();
+        }
+    }, [isExpanded]);
+
+    const toggleExpandedTimer = () => {
+        if (isExpanded) {
+            timerDialogRef.current.close();
+        } else if (timerDialogRef.current?.showModal) {
+            setIsExpanded(true);
+        }
+    };
+
+    const handleTimerDialogClose = () => {
+        restoreExpandFocus.current = true;
+        setIsExpanded(false);
+    };
 
     const displayName = user?.displayName || user?.email?.split('@')[0] || 'StudyBuddy';
 
@@ -230,6 +290,7 @@ const Pomodoro = ({ user }) => {
         const f = Math.min(180, Math.max(1, tempFocus));
         const s = Math.max(1, tempShort);
         const l = Math.max(1, tempLong);
+        dismissAlert();
         setFocusMinutes(f);
         setShortBreakMinutes(s);
         setLongBreakMinutes(l);
@@ -264,7 +325,9 @@ const Pomodoro = ({ user }) => {
             const snap = await getDocs(q);
             const fetched = snap.docs.map(d => ({ id: d.id, ...d.data() }));
             setFocusHistory(fetched);
+            setHistoryStatus('ready');
         } catch (err) {
+            setHistoryStatus('error');
             console.error('Error fetching focus history:', err);
         }
     };
@@ -525,79 +588,21 @@ const Pomodoro = ({ user }) => {
         }
         return () => {
             clearInterval(timerRef.current);
-            if (ringingIntervalRef.current) clearInterval(ringingIntervalRef.current);
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [isActive, timeLeft]);
 
-    const playAlarm = () => {
-        try {
-            if (!window.audioCtx) return;
-
-            if (window.audioCtx.state === 'suspended') {
-                window.audioCtx.resume();
-            }
-
-            const playSingleChime = () => {
-                const playNote = (freq, timeOffset, duration) => {
-                    const osc = window.audioCtx.createOscillator();
-                    const gainNode = window.audioCtx.createGain();
-
-                    osc.connect(gainNode);
-                    gainNode.connect(window.audioCtx.destination);
-
-                    osc.type = 'sine';
-                    osc.frequency.setValueAtTime(freq, window.audioCtx.currentTime + timeOffset);
-
-                    gainNode.gain.setValueAtTime(0, window.audioCtx.currentTime + timeOffset);
-                    gainNode.gain.linearRampToValueAtTime(0.5, window.audioCtx.currentTime + timeOffset + 0.05);
-                    gainNode.gain.exponentialRampToValueAtTime(0.01, window.audioCtx.currentTime + timeOffset + duration);
-
-                    osc.start(window.audioCtx.currentTime + timeOffset);
-                    osc.stop(window.audioCtx.currentTime + timeOffset + duration);
-                };
-
-                playNote(1174.66, 0, 1.0); // D6
-                playNote(880.00, 0.3, 1.5); // A5
-            };
-
-            playSingleChime();
-            if (ringingIntervalRef.current) clearInterval(ringingIntervalRef.current);
-            ringingIntervalRef.current = setInterval(playSingleChime, 3000);
-
-        } catch (e) {
-            console.error("Audio playback failed", e);
-        }
-    };
-
-    const stopAlarm = () => {
-        setIsAlarmRinging(false);
-        if (ringingIntervalRef.current) {
-            clearInterval(ringingIntervalRef.current);
-            ringingIntervalRef.current = null;
-        }
-    };
-
-    const showNotification = (title, body) => {
-        if ("Notification" in window && Notification.permission === "granted") {
-            new Notification(title, {
-                body: body,
-            });
-        }
-    };
-
     const handleComplete = async () => {
-        setIsAlarmRinging(true);
-        playAlarm();
         clearInterval(timerRef.current);
         setIsActive(false);
         targetEndTimeRef.current = null;
 
-        const completedMode = timerMode;
-        if (completedMode === 'focus') {
-            showNotification("Focus Session Complete! 🎯", `Great job! You focused for ${focusMinutes} minutes.`);
-        } else {
-            showNotification("Break Complete! ☕", "Time to get back to studying!");
+        const focusComplete = timerMode === 'focus';
+        const title = focusComplete ? 'Focus session complete' : 'Break complete';
+        setCompletionAlert(title);
+        timerAudio.current?.play(alertPreferences.sound);
+        if (alertPreferences.desktop) {
+            showDesktopTimerAlert(title, focusComplete ? 'Time for a break.' : 'Ready for another focus session?');
         }
 
         let newMode = timerMode;
@@ -692,17 +697,8 @@ const Pomodoro = ({ user }) => {
         }
 
         if (!isActive) {
-            // Initialize audio context and request notification permission on user gesture
-            if (!window.audioCtx) {
-                const AudioContext = window.AudioContext || window.webkitAudioContext;
-                if (AudioContext) window.audioCtx = new AudioContext();
-            }
-            if (window.audioCtx && window.audioCtx.state === 'suspended') {
-                window.audioCtx.resume();
-            }
-            if ("Notification" in window && Notification.permission !== "granted" && Notification.permission !== "denied") {
-                Notification.requestPermission();
-            }
+            dismissAlert();
+            if (alertPreferences.sound !== 'silent') void getTimerAudio().unlock();
 
             const nextEndTime = Date.now() + timeLeft * 1000;
             targetEndTimeRef.current = nextEndTime;
@@ -743,6 +739,7 @@ const Pomodoro = ({ user }) => {
             return;
         }
 
+        dismissAlert();
         setIsActive(false);
         targetEndTimeRef.current = null;
         let newTime = focusMinutes * 60;
@@ -770,6 +767,7 @@ const Pomodoro = ({ user }) => {
 
         const newTime = getDurationForMode(mode);
 
+        dismissAlert();
         setIsActive(false);
         setTimerMode(mode);
         setTimeLeft(newTime);
@@ -797,6 +795,8 @@ const Pomodoro = ({ user }) => {
     const displayPercent = (timeLeft / (MAX_MINUTES * 60)) * 100;
     const circleCircumference = 282.74; // 2 * pi * 45
     const strokeDashoffset = circleCircumference - (circleCircumference * displayPercent) / 100;
+    const growthProgress = getGrowthProgress(focusMinutes * 60, timeLeft);
+    const timerLabel = timerMode === 'focus' ? 'Focus session' : timerMode === 'shortBreak' ? 'Short break' : 'Long break';
     const roomTimerLabel = activeRoom?.timer?.mode === 'shortBreak'
         ? 'Short break'
         : activeRoom?.timer?.mode === 'longBreak'
@@ -804,161 +804,219 @@ const Pomodoro = ({ user }) => {
             : 'Focus';
 
 
-    return (
-        <div className="fade-in" style={{ display: 'flex', gap: '2rem', flexWrap: 'wrap', alignItems: 'flex-start', paddingBottom: '2rem' }}>
-
-            {/* Timer Output Area */}
-            <div style={{ flex: '1 1 400px', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                <div className="glass-card" style={{ width: '100%', maxWidth: '450px', textAlign: 'center', padding: '3rem 2rem', position: 'relative' }}>
-
-                    <button
-                        onClick={() => setShowSettings(!showSettings)}
-                        style={{ position: 'absolute', top: '1rem', right: '1rem', background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}
-                        title="Timer Settings"
-                    >
-                        {showSettings ? <X size={24} /> : <Settings size={24} />}
-                    </button>
-
-                    {showSettings ? (
-                        <div className="fade-in" style={{ textAlign: 'left', marginBottom: '2rem' }}>
-                            <h3 style={{ color: 'var(--primary-accent)', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                <Settings size={20} /> Timer Settings
-                            </h3>
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', marginBottom: '1.5rem' }}>
-                                <div>
-                                    <label style={{ display: 'block', fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '0.5rem' }}>Focus Time (minutes, max 180)</label>
-                                    <input type="number" min="1" max="180" className="input-field" value={tempFocus} onChange={e => setTempFocus(Number(e.target.value))} style={{ width: '100%' }} />
-                                </div>
-                                <div>
-                                    <label style={{ display: 'block', fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '0.5rem' }}>Short Break (minutes)</label>
-                                    <input type="number" min="1" className="input-field" value={tempShort} onChange={e => setTempShort(Number(e.target.value))} style={{ width: '100%' }} />
-                                </div>
-                                <div>
-                                    <label style={{ display: 'block', fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '0.5rem' }}>Long Break (minutes)</label>
-                                    <input type="number" min="1" className="input-field" value={tempLong} onChange={e => setTempLong(Number(e.target.value))} style={{ width: '100%' }} />
-                                </div>
+    const timerPanel = (
+        <div className="glass-card focus-timer-panel" data-expanded={isExpanded || undefined}>
+            <div className="focus-timer-tools">
+                <button
+                    type="button"
+                    onClick={toggleExpandedTimer}
+                    ref={expandButtonRef}
+                    title={expandLabel}
+                    aria-label={expandLabel}
+                >
+                    {isExpanded ? <Minimize size={21} /> : <Maximize size={21} />}
+                </button>
+                <button
+                    type="button"
+                    onClick={() => setShowSettings(!showSettings)}
+                    title="Timer Settings"
+                    aria-label="Timer Settings"
+                    aria-expanded={showSettings}
+                >
+                    {showSettings ? <X size={21} /> : <Settings size={21} />}
+                </button>
+            </div>
+            <div className="focus-timer-body">
+                {completionAlert && (
+                    <div className="focus-completion-alert">
+                        <Bell size={18} aria-hidden="true" />
+                        <p role="status">{completionAlert}</p>
+                        <button type="button" onClick={dismissAlert} title="Dismiss alert" aria-label="Dismiss alert">
+                            <X size={18} aria-hidden="true" />
+                        </button>
+                    </div>
+                )}
+                {showSettings ? (
+                    <div className="fade-in" style={{ textAlign: 'left', marginBottom: '2rem' }}>
+                        <h3 style={{ color: 'var(--primary-accent)', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <Settings size={20} /> Timer Settings
+                        </h3>
+                        <fieldset className="focus-theme-picker">
+                            <legend>Colour theme</legend>
+                            <div className="focus-theme-options">
+                                {WORKSPACE_THEMES.map(({ id, label }) => (
+                                    <label key={id} className="focus-theme-option">
+                                        <input
+                                            type="radio"
+                                            name="focus-timer-theme"
+                                            value={id}
+                                            checked={theme === id}
+                                            onChange={() => changeTheme(id)}
+                                        />
+                                        <span className="focus-theme-choice">
+                                            <span className="focus-theme-swatch" data-study-theme={id} aria-hidden="true">
+                                                {theme === id && <Check size={13} strokeWidth={3} />}
+                                            </span>
+                                            {label}
+                                        </span>
+                                    </label>
+                                ))}
                             </div>
-                            <button onClick={applySettings} className="btn-primary" style={{ width: '100%', display: 'flex', justifyContent: 'center', gap: '8px' }}>
-                                <Save size={18} /> Apply Settings
+                        </fieldset>
+                        <TimerAlertSettings
+                            preferences={alertPreferences}
+                            onChange={changeAlertPreferences}
+                            onPreview={() => void getTimerAudio().preview(alertPreferences.sound)}
+                        />
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', marginBottom: '1.5rem' }}>
+                            <div>
+                                <label style={{ display: 'block', fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '0.5rem' }}>Focus Time (minutes, max 180)</label>
+                                <input type="number" min="1" max="180" className="input-field" value={tempFocus} onChange={e => setTempFocus(Number(e.target.value))} style={{ width: '100%' }} />
+                            </div>
+                            <div>
+                                <label style={{ display: 'block', fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '0.5rem' }}>Short Break (minutes)</label>
+                                <input type="number" min="1" className="input-field" value={tempShort} onChange={e => setTempShort(Number(e.target.value))} style={{ width: '100%' }} />
+                            </div>
+                            <div>
+                                <label style={{ display: 'block', fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '0.5rem' }}>Long Break (minutes)</label>
+                                <input type="number" min="1" className="input-field" value={tempLong} onChange={e => setTempLong(Number(e.target.value))} style={{ width: '100%' }} />
+                            </div>
+                        </div>
+                        <button onClick={applySettings} className="btn-primary" style={{ width: '100%', display: 'flex', justifyContent: 'center', gap: '8px' }}>
+                            <Save size={18} /> Apply Settings
+                        </button>
+                    </div>
+                ) : (
+                    <>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginBottom: '2rem', width: '100%' }}>
+                            <button
+                                className={`btn-secondary ${timerMode === 'focus' ? 'active-mode' : ''}`}
+                                onClick={() => changeMode('focus')}
+                                disabled={roomControlDisabled}
+                                style={{ width: '100%', borderColor: timerMode === 'focus' ? 'var(--primary-accent)' : '', color: timerMode === 'focus' ? 'var(--primary-accent)' : '', opacity: roomControlDisabled ? 0.6 : 1, cursor: roomControlDisabled ? 'not-allowed' : 'pointer' }}
+                            >
+                                <Brain size={18} style={{ marginRight: '8px' }} /> Focus
+                            </button>
+                            <div style={{ display: 'flex', gap: '0.75rem', width: '100%' }}>
+                                <button
+                                    className={`btn-secondary ${timerMode === 'shortBreak' ? 'active-mode' : ''}`}
+                                    onClick={() => changeMode('shortBreak')}
+                                    disabled={roomControlDisabled}
+                                    style={{ flex: 1, borderColor: timerMode === 'shortBreak' ? 'var(--secondary-accent)' : '', color: timerMode === 'shortBreak' ? 'var(--secondary-accent)' : '', opacity: roomControlDisabled ? 0.6 : 1, cursor: roomControlDisabled ? 'not-allowed' : 'pointer' }}
+                                >
+                                    <Coffee size={16} style={{ marginRight: '6px' }} /> Short Break
+                                </button>
+                                <button
+                                    className={`btn-secondary ${timerMode === 'longBreak' ? 'active-mode' : ''}`}
+                                    onClick={() => changeMode('longBreak')}
+                                    disabled={roomControlDisabled}
+                                    style={{ flex: 1, borderColor: timerMode === 'longBreak' ? 'var(--secondary-accent)' : '', color: timerMode === 'longBreak' ? 'var(--secondary-accent)' : '', opacity: roomControlDisabled ? 0.6 : 1, cursor: roomControlDisabled ? 'not-allowed' : 'pointer' }}
+                                >
+                                    <Coffee size={16} style={{ marginRight: '6px' }} /> Long Break
+                                </button>
+                            </div>
+                        </div>
+
+                        <FocusPetBuddy
+                            userId={user?.uid}
+                            studying={isActive && timerMode === 'focus'}
+                            onBreak={timerMode !== 'focus'}
+                        />
+
+                        {/* Animated Timer Display */}
+                        <div
+                            className="focus-timer-dial"
+                            style={{ cursor: isActive || roomControlDisabled ? 'default' : 'pointer', touchAction: 'none' }}
+                            onMouseDown={(e) => {
+                                if (isActive || roomControlDisabled) return;
+                                setIsDragging(true);
+                                updateTimeFromPointer(e.clientX, e.clientY);
+                            }}
+                            onTouchStart={(e) => {
+                                if (isActive || roomControlDisabled) return;
+                                setIsDragging(true);
+                                updateTimeFromPointer(e.touches[0].clientX, e.touches[0].clientY);
+                            }}
+                            ref={svgRef}
+                            title={!isActive && !roomControlDisabled ? "Drag to adjust the timer duration" : ""}
+                        >
+                            <svg style={{ width: '100%', height: '100%', transform: 'rotate(-90deg)', overflow: 'visible' }} viewBox="0 0 100 100">
+                                {/* Background track */}
+                                <circle cx="50" cy="50" r="45" fill="transparent" stroke="var(--glass-border)" strokeWidth="4" />
+                                {/* Progress circle */}
+                                <circle cx="50" cy="50" r="45" fill="transparent"
+                                    stroke={timerMode === 'focus' ? 'var(--theme-progress)' : 'var(--secondary-accent)'}
+                                    strokeWidth="6"
+                                    strokeDasharray={circleCircumference}
+                                    strokeDashoffset={strokeDashoffset}
+                                    style={{ transition: isDragging ? 'none' : 'stroke-dashoffset 1s linear', strokeLinecap: 'round' }}
+                                />
+                                {/* Drag Handle */}
+                                {!isActive && (
+                                    <circle
+                                        cx={50 + 45 * Math.cos((displayPercent / 100) * 2 * Math.PI)}
+                                        cy={50 + 45 * Math.sin((displayPercent / 100) * 2 * Math.PI)}
+                                        r={isDragging ? "7" : "5"}
+                                        fill="#fff"
+                                        stroke={timerMode === 'focus' ? 'var(--primary-accent)' : 'var(--secondary-accent)'}
+                                        strokeWidth="2"
+                                        style={{ 
+                                            transition: isDragging ? 'none' : 'all 0.3s ease',
+                                            filter: isDragging ? 'drop-shadow(0 0 8px rgba(255,255,255,0.8))' : 'drop-shadow(0 0 4px rgba(0,0,0,0.5))',
+                                            cursor: 'grab'
+                                        }}
+                                    />
+                                )}
+                            </svg>
+                            <div style={{
+                                position: 'absolute', top: 0, left: 0, width: '100%', height: '100%',
+                                display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+                                pointerEvents: 'none'
+                            }}>
+                                {timerMode === 'focus' && <FocusPlant progress={growthProgress} variety={1} />}
+                                <span className="focus-timer-time" role="timer" aria-label="Time remaining">{formatTime(timeLeft)}</span>
+                                <p className="focus-timer-label">{timerLabel}</p>
+                            </div>
+                        </div>
+
+                        <div style={{ display: 'flex', justifyContent: 'center', gap: '1rem' }}>
+                            <button onClick={toggleTimer} className="btn-primary" disabled={roomControlDisabled} style={{ width: '140px', opacity: roomControlDisabled ? 0.6 : 1, cursor: roomControlDisabled ? 'not-allowed' : 'pointer' }}>
+                                {isActive ? <><Pause size={20} /> Pause</> : <><Play size={20} /> Start</>}
+                            </button>
+                            <button onClick={resetTimer} className="btn-secondary" aria-label="Reset timer" title="Reset timer" disabled={roomControlDisabled} style={{ opacity: roomControlDisabled ? 0.6 : 1, cursor: roomControlDisabled ? 'not-allowed' : 'pointer' }}>
+                                <RotateCcw size={20} />
                             </button>
                         </div>
-                    ) : (
-                        <>
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginBottom: '2rem', width: '100%' }}>
-                                <button
-                                    className={`btn-secondary ${timerMode === 'focus' ? 'active-mode' : ''}`}
-                                    onClick={() => changeMode('focus')}
-                                    disabled={roomControlDisabled}
-                                    style={{ width: '100%', borderColor: timerMode === 'focus' ? 'var(--primary-accent)' : '', color: timerMode === 'focus' ? 'var(--primary-accent)' : '', opacity: roomControlDisabled ? 0.6 : 1, cursor: roomControlDisabled ? 'not-allowed' : 'pointer' }}
-                                >
-                                    <Brain size={18} style={{ marginRight: '8px' }} /> Focus
-                                </button>
-                                <div style={{ display: 'flex', gap: '0.75rem', width: '100%' }}>
-                                    <button
-                                        className={`btn-secondary ${timerMode === 'shortBreak' ? 'active-mode' : ''}`}
-                                        onClick={() => changeMode('shortBreak')}
-                                        disabled={roomControlDisabled}
-                                        style={{ flex: 1, borderColor: timerMode === 'shortBreak' ? 'var(--secondary-accent)' : '', color: timerMode === 'shortBreak' ? 'var(--secondary-accent)' : '', opacity: roomControlDisabled ? 0.6 : 1, cursor: roomControlDisabled ? 'not-allowed' : 'pointer' }}
-                                    >
-                                        <Coffee size={16} style={{ marginRight: '6px' }} /> Short Break
-                                    </button>
-                                    <button
-                                        className={`btn-secondary ${timerMode === 'longBreak' ? 'active-mode' : ''}`}
-                                        onClick={() => changeMode('longBreak')}
-                                        disabled={roomControlDisabled}
-                                        style={{ flex: 1, borderColor: timerMode === 'longBreak' ? 'var(--secondary-accent)' : '', color: timerMode === 'longBreak' ? 'var(--secondary-accent)' : '', opacity: roomControlDisabled ? 0.6 : 1, cursor: roomControlDisabled ? 'not-allowed' : 'pointer' }}
-                                    >
-                                        <Coffee size={16} style={{ marginRight: '6px' }} /> Long Break
-                                    </button>
-                                </div>
-                            </div>
 
-                            {/* Animated Timer Display */}
-                            <div 
-                                style={{ position: 'relative', width: '300px', height: '300px', margin: '0 auto 2.5rem', cursor: isActive || roomControlDisabled ? 'default' : 'pointer', touchAction: 'none' }}
-                                onMouseDown={(e) => {
-                                    if (isActive || roomControlDisabled) return;
-                                    setIsDragging(true);
-                                    updateTimeFromPointer(e.clientX, e.clientY);
-                                }}
-                                onTouchStart={(e) => {
-                                    if (isActive || roomControlDisabled) return;
-                                    setIsDragging(true);
-                                    updateTimeFromPointer(e.touches[0].clientX, e.touches[0].clientY);
-                                }}
-                                ref={svgRef}
-                                title={!isActive && !roomControlDisabled ? "Drag to adjust the timer duration" : ""}
-                            >
-                                <svg style={{ width: '100%', height: '100%', transform: 'rotate(-90deg)', overflow: 'visible' }} viewBox="0 0 100 100">
-                                    {/* Background track */}
-                                    <circle cx="50" cy="50" r="45" fill="transparent" stroke="rgba(255,255,255,0.05)" strokeWidth="4" />
-                                    {/* Progress circle */}
-                                    <circle cx="50" cy="50" r="45" fill="transparent"
-                                        stroke={timerMode === 'focus' ? 'var(--primary-accent)' : 'var(--secondary-accent)'}
-                                        strokeWidth="6"
-                                        strokeDasharray={circleCircumference}
-                                        strokeDashoffset={strokeDashoffset}
-                                        style={{ transition: isDragging ? 'none' : 'stroke-dashoffset 1s linear', strokeLinecap: 'round' }}
-                                    />
-                                    {/* Drag Handle */}
-                                    {!isActive && (
-                                        <circle
-                                            cx={50 + 45 * Math.cos((displayPercent / 100) * 2 * Math.PI)}
-                                            cy={50 + 45 * Math.sin((displayPercent / 100) * 2 * Math.PI)}
-                                            r={isDragging ? "7" : "5"}
-                                            fill="#fff"
-                                            stroke={timerMode === 'focus' ? 'var(--primary-accent)' : 'var(--secondary-accent)'}
-                                            strokeWidth="2"
-                                            style={{ 
-                                                transition: isDragging ? 'none' : 'all 0.3s ease',
-                                                filter: isDragging ? 'drop-shadow(0 0 8px rgba(255,255,255,0.8))' : 'drop-shadow(0 0 4px rgba(0,0,0,0.5))',
-                                                cursor: 'grab'
-                                            }}
-                                        />
-                                    )}
-                                </svg>
-                                <div style={{
-                                    position: 'absolute', top: 0, left: 0, width: '100%', height: '100%',
-                                    display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-                                    pointerEvents: 'none'
-                                }}>
-                                    <h1 className="text-gradient" style={{ fontSize: '3.5rem', fontFamily: 'monospace', fontWeight: 'bold' }}>
-                                        {formatTime(timeLeft)}
-                                    </h1>
-                                    <p style={{ color: 'var(--text-muted)' }}>
-                                        {timerMode === 'focus' ? 'Stay focused!' : 'Take a breather.'}
-                                    </p>
-                                </div>
-                            </div>
+                        <div style={{ marginTop: '2.5rem', paddingTop: '1.5rem', borderTop: '1px solid var(--glass-border)', color: 'var(--text-muted)' }}>
+                            <p>Sessions Completed Today: <strong style={{ color: 'var(--success)', fontSize: '1.2rem' }}>{sessionCount}</strong></p>
+                        </div>
+                    </>
+                )}
 
-                            <div style={{ display: 'flex', justifyContent: 'center', gap: '1rem' }}>
-                                {isAlarmRinging ? (
-                                    <button onClick={stopAlarm} className="btn-primary" style={{ width: '100%', background: 'var(--danger)', display: 'flex', gap: '8px', justifyContent: 'center', alignItems: 'center' }}>
-                                        <BellOff size={20} /> Stop Alarm
-                                    </button>
-                                ) : (
-                                    <>
-                                        <button onClick={toggleTimer} className="btn-primary" disabled={roomControlDisabled} style={{ width: '140px', opacity: roomControlDisabled ? 0.6 : 1, cursor: roomControlDisabled ? 'not-allowed' : 'pointer' }}>
-                                            {isActive ? <><Pause size={20} /> Pause</> : <><Play size={20} /> Start</>}
-                                        </button>
-                                        <button onClick={resetTimer} className="btn-secondary" disabled={roomControlDisabled} style={{ opacity: roomControlDisabled ? 0.6 : 1, cursor: roomControlDisabled ? 'not-allowed' : 'pointer' }}>
-                                            <RotateCcw size={20} />
-                                        </button>
-                                    </>
-                                )}
-                            </div>
+            </div>
+        </div>
+    );
 
-                            <div style={{ marginTop: '2.5rem', paddingTop: '1.5rem', borderTop: '1px solid var(--glass-border)', color: 'var(--text-muted)' }}>
-                                <p>Sessions Completed Today: <strong style={{ color: 'var(--success)', fontSize: '1.2rem' }}>{sessionCount}</strong></p>
-                            </div>
-                        </>
-                    )}
-
-                </div>
+    return (
+        <div className="focus-workspace fade-in">
+            <h1 className="focus-workspace-title">Focus Timer</h1>
+            <div className="focus-workspace-timer">
+                {!isExpanded && timerPanel}
+                <dialog
+                    className="focus-timer-dialog"
+                    aria-label="Focus Timer"
+                    ref={timerDialogRef}
+                    onClose={handleTimerDialogClose}
+                >
+                    {isExpanded && timerPanel}
+                </dialog>
             </div>
 
+            <FocusGarden sessions={focusHistory} historyStatus={historyStatus} />
+
             {/* Focus Room Panel */}
-            <div className="glass-card" style={{ flex: '1 1 320px', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+            <div className="glass-card focus-workspace-room" style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem' }}>
                     <h3 style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-main)', margin: 0 }}>
                         <Users size={20} color="var(--primary-accent)" />
@@ -977,7 +1035,7 @@ const Pomodoro = ({ user }) => {
 
                 {activeRoomCode ? (
                     <>
-                        <div style={{ background: 'rgba(99,102,241,0.12)', border: '1px solid rgba(99,102,241,0.35)', borderRadius: '12px', padding: '1rem' }}>
+                        <div style={{ background: 'var(--bg-main)', border: '1px solid var(--glass-border)', borderRadius: '8px', padding: '1rem' }}>
                             <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', marginBottom: '0.4rem' }}>Invite Code</p>
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem' }}>
                                 <strong style={{ fontSize: '1.6rem', letterSpacing: '0.12em', color: 'var(--text-main)' }}>{activeRoomCode}</strong>
@@ -989,7 +1047,7 @@ const Pomodoro = ({ user }) => {
 
                         <div style={{
                             display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem',
-                            background: 'rgba(0,0,0,0.18)', border: '1px solid var(--glass-border)',
+                            background: 'var(--bg-main)', border: '1px solid var(--glass-border)',
                             borderRadius: '10px', padding: '0.85rem 1rem'
                         }}>
                             <div>
@@ -1013,7 +1071,7 @@ const Pomodoro = ({ user }) => {
                             {Object.values(activeRoom?.members || {}).map(member => (
                                 <div key={member.uid} style={{
                                     display: 'flex', alignItems: 'center', gap: '0.75rem',
-                                    background: 'rgba(0,0,0,0.18)', border: '1px solid var(--glass-border)',
+                                    background: 'var(--bg-main)', border: '1px solid var(--glass-border)',
                                     borderRadius: '10px', padding: '0.75rem'
                                 }}>
                                     <div style={{
@@ -1070,7 +1128,7 @@ const Pomodoro = ({ user }) => {
             </div>
 
             {/* History Panel */}
-            <div className="glass-card" style={{ flex: '1 1 350px', display: 'flex', flexDirection: 'column', minHeight: '400px' }}>
+            <div className="glass-card focus-workspace-history" style={{ display: 'flex', flexDirection: 'column', minHeight: '400px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
                     <h3 style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-main)', margin: 0 }}>
                         <History size={20} color="var(--primary-accent)" />
@@ -1087,12 +1145,12 @@ const Pomodoro = ({ user }) => {
                     )}
                     {focusHistory.map(session => (
                         <div key={session.id} style={{
-                            background: 'rgba(0,0,0,0.2)', padding: '1rem', borderRadius: '12px', border: '1px solid var(--glass-border)',
+                            background: 'var(--bg-main)', padding: '1rem', borderRadius: '12px', border: '1px solid var(--glass-border)',
                             display: 'flex', justifyContent: 'space-between', alignItems: 'center', transition: 'background 0.2s',
                             boxShadow: '0 4px 6px rgba(0,0,0,0.1)'
                         }}
-                            onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,0.05)'}
-                            onMouseLeave={e => e.currentTarget.style.background = 'rgba(0,0,0,0.2)'}
+                            onMouseEnter={e => e.currentTarget.style.background = 'var(--bg-main)'}
+                            onMouseLeave={e => e.currentTarget.style.background = 'var(--bg-main)'}
                         >
                             <div>
                                 <h4 style={{ color: 'var(--primary-accent)', marginBottom: '4px', fontSize: '1rem' }}>{session.mode}</h4>

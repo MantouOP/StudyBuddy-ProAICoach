@@ -1,24 +1,10 @@
-import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { signInWithEmailAndPassword, signInWithRedirect } from 'firebase/auth';
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { signInWithEmailAndPassword } from 'firebase/auth';
 import { collection, query, where, getDocs } from 'firebase/firestore';
-import { auth, db, googleProvider, githubProvider } from '../firebase';
-import { BrainCircuit, Github } from 'lucide-react';
-
-const socialProviders = [
-    {
-        name: 'Google',
-        provider: googleProvider,
-        icon: <img src="https://www.google.com/favicon.ico" alt="" style={{ width: '18px', height: '18px' }} />,
-        buttonStyle: { backgroundColor: 'white', color: '#333' }
-    },
-    {
-        name: 'GitHub',
-        provider: githubProvider,
-        icon: <Github size={18} />,
-        buttonStyle: { backgroundColor: 'white', color: '#333' }
-    }
-];
+import { auth, db } from '../firebase';
+import AuthPage from '../components/AuthPage';
+import { signInWithSocialProvider } from '../utils/socialSignIn';
 
 const Login = () => {
     const [username, setUsername] = useState('');
@@ -73,10 +59,7 @@ const Login = () => {
         setError('');
         setLoading(true);
         try {
-            // Use redirect instead of popup to avoid popup-blocked errors
-            await signInWithRedirect(auth, provider);
-            // Page will redirect to Google/GitHub — no further code runs here.
-            // When the user returns, App.jsx's getRedirectResult handles profile setup.
+            await signInWithSocialProvider(provider);
         } catch (err) {
             setError(`${providerName} sign-in failed: ` + err.message);
             setLoading(false);
@@ -84,76 +67,20 @@ const Login = () => {
     };
 
     return (
-        <div className="app-container" style={{ justifyContent: 'center', alignItems: 'center' }}>
-            <div className="glass-card fade-in" style={{ maxWidth: '400px', width: '100%', padding: '2.5rem' }}>
-                <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-                    <BrainCircuit size={48} color="var(--primary-accent)" style={{ marginBottom: '1rem' }} />
-                    <h2 className="text-gradient" style={{ fontSize: '2rem', marginBottom: '0.5rem' }}>Welcome Back</h2>
-                    <p style={{ color: 'var(--text-muted)' }}>Sign in to continue your learning journey.</p>
-                </div>
-
-                {error && <div style={{ color: 'var(--danger)', marginBottom: '1rem', textAlign: 'center', fontSize: '0.9rem' }}>{error}</div>}
-
-                <form onSubmit={handleLogin} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-                    <div>
-                        <input
-                            type="text"
-                            placeholder="Username"
-                            className="input-field"
-                            value={username}
-                            onChange={(e) => setUsername(e.target.value)}
-                        />
-                    </div>
-                    <div>
-                        <input
-                            type="email"
-                            placeholder="Email Address"
-                            className="input-field"
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
-                            required
-                        />
-                    </div>
-                    <div>
-                        <input
-                            type="password"
-                            placeholder="Password"
-                            className="input-field"
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                            required
-                        />
-                    </div>
-                    <button type="submit" className="btn-primary" disabled={loading} style={{ marginTop: '0.5rem' }}>
-                        {loading ? 'Signing in...' : 'Sign In'}
-                    </button>
-
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginTop: '0.5rem', marginBottom: '0.5rem' }}>
-                        <hr style={{ flex: 1, borderColor: 'rgba(255,255,255,0.1)' }} />
-                        <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>OR</span>
-                        <hr style={{ flex: 1, borderColor: 'rgba(255,255,255,0.1)' }} />
-                    </div>
-
-                    {socialProviders.map(({ name, provider, icon, buttonStyle }) => (
-                        <button
-                            key={name}
-                            type="button"
-                            onClick={() => handleSocialSignIn(provider, name)}
-                            className="btn-secondary"
-                            disabled={loading}
-                            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem', ...buttonStyle }}
-                        >
-                            {icon}
-                            Sign in with {name}
-                        </button>
-                    ))}
-                </form>
-
-                <p style={{ textAlign: 'center', marginTop: '1.5rem', color: 'var(--text-muted)' }}>
-                    Don't have an account? <Link to="/signup" style={{ color: 'var(--primary-accent)', textDecoration: 'none', fontWeight: '500' }}>Sign up</Link>
-                </p>
-            </div>
-        </div>
+        <AuthPage mode="login" error={error} loading={loading} onSubmit={handleLogin} onProvider={handleSocialSignIn}>
+            <label className="auth-field">
+                <span>Username <span>(optional)</span></span>
+                <input type="text" autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} />
+            </label>
+            <label className="auth-field">
+                <span>Email address</span>
+                <input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+            </label>
+            <label className="auth-field">
+                <span>Password</span>
+                <input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+            </label>
+        </AuthPage>
     );
 };
 

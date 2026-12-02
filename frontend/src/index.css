@@ -49,28 +49,40 @@ canvas {
   max-width: 100%;
 }
 
+.studybuddy-mark {
+  display: inline-block;
+  flex: none;
+  width: 1.1em;
+  height: 1.1em;
+  background: url(/studybuddy-mark.svg) center / contain no-repeat;
+}
+
+@supports (mask-image: url(/studybuddy-mark.svg)) {
+  .studybuddy-mark {
+    background: var(--brand-mark-color, #275944);
+    mask: url(/studybuddy-mark.svg) center / contain no-repeat;
+  }
+}
+
+@media (forced-colors: active) {
+  .studybuddy-mark { forced-color-adjust: none; background-color: LinkText; }
+}
+
 body {
   font-family: 'Outfit', 'Inter', sans-serif;
-  background-color: var(--bg-secondary);
-  color: var(--text-main);
+  background-color: var(--theme-page, #f4f7ef);
+  color: var(--theme-ink, #162c24);
   min-height: 100vh;
   overflow-x: hidden;
-  background-image:
-    radial-gradient(circle at 15% 50%, var(--primary-glow), transparent 25%),
-    radial-gradient(circle at 85% 30%, var(--secondary-glow), transparent 25%);
-  background-attachment: fixed;
-  animation: bgPulse 15s ease-in-out infinite alternate;
 }
 
-@keyframes bgPulse {
-  0% {
-    background-position: 0% 0%;
-  }
-
-  100% {
-    background-position: 100% 100%;
-  }
+.app-loading {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
 }
+
+.app-loading .pulse-indicator { background-color: var(--theme-accent, #275944); }
 
 /* Glassmorphism Utilities */
 .glass {

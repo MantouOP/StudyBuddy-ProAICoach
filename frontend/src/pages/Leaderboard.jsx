@@ -163,7 +163,7 @@ const Leaderboard = ({ user }) => {
                     <div style={{ marginTop: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                         <h4 style={{ color: 'var(--text-muted)' }}>Search Results</h4>
                         {searchResults.map(resultuser => (
-                            <div key={resultuser.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(255,255,255,0.05)', padding: '1rem', borderRadius: '12px' }}>
+                            <div key={resultuser.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--bg-main)', padding: '1rem', borderRadius: '12px' }}>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
                                     <div className={resultuser.equippedBorder ? getBorderClass(resultuser.equippedBorder) : ''} style={{ width: '40px', height: '40px', borderRadius: '50%', border: 'none', boxShadow: 'none', overflow: 'hidden', flexShrink: 0 }}>
                                         <img src={resultuser.photoURL || `${AVATAR_API}${resultuser.username}`} alt="Avatar" style={{ width: '100%', height: '100%', background: 'rgba(255,255,255,0.1)', objectFit: 'cover' }} />
@@ -245,7 +245,7 @@ const Leaderboard = ({ user }) => {
                                     </div>
 
                                     <div style={{ textAlign: 'right' }}>
-                                        <div style={{ fontSize: '1.25rem', fontWeight: 'bold', color: 'white' }}>
+                                        <div style={{ fontSize: '1.25rem', fontWeight: 'bold', color: 'var(--text-main)' }}>
                                             {formatTime(topUser.totalStudyHours)}
                                         </div>
                                         <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Total Time</div>

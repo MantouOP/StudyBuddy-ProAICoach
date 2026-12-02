@@ -133,7 +133,7 @@ const FriendProfile = () => {
                                 <span style={{
                                     display: 'inline-block',
                                     padding: '0.25rem 0.75rem',
-                                    background: 'rgba(99, 102, 241, 0.1)',
+                                    background: 'var(--bg-main)',
                                     border: '1px solid rgba(99, 102, 241, 0.2)',
                                     borderRadius: '99px',
                                     color: 'var(--primary-accent)',
@@ -155,7 +155,7 @@ const FriendProfile = () => {
                         display: 'flex',
                         alignItems: 'center',
                         gap: '1rem',
-                        background: 'rgba(0,0,0,0.2)',
+                        background: 'var(--bg-main)',
                         padding: '1rem 1.5rem',
                         borderRadius: '16px',
                         border: '1px solid var(--glass-border)'
@@ -177,15 +177,15 @@ const FriendProfile = () => {
                 {/* Progress Bar Container */}
                 <div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem', fontSize: '0.875rem' }}>
-                        <span style={{ color: 'var(--text-muted)' }}>Total Focus: <span style={{ color: 'white' }}>{studyHours.toFixed(1)} hrs</span></span>
+                        <span style={{ color: 'var(--text-muted)' }}>Total Focus: <span style={{ color: 'var(--text-main)' }}>{studyHours.toFixed(1)} hrs</span></span>
                         {rank.nextAt && (
-                            <span style={{ color: 'var(--text-muted)' }}>Next Rank: <span style={{ color: 'white' }}>{rank.nextAt} hrs</span></span>
+                            <span style={{ color: 'var(--text-muted)' }}>Next Rank: <span style={{ color: 'var(--text-main)' }}>{rank.nextAt} hrs</span></span>
                         )}
                     </div>
                     <div style={{
                         width: '100%',
                         height: '12px',
-                        background: 'rgba(0,0,0,0.4)',
+                        background: 'var(--bg-main)',
                         borderRadius: '99px',
                         overflow: 'hidden',
                         position: 'relative'
@@ -219,7 +219,7 @@ const FriendProfile = () => {
                         <div>
                             <label style={{ display: 'block', fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '0.5rem' }}>University / School</label>
                             <div style={{
-                                padding: '1rem', background: 'rgba(255,255,255,0.02)',
+                                padding: '1rem', background: 'var(--bg-main)',
                                 borderRadius: '12px', border: '1px solid var(--glass-border)',
                                 color: friendData.showUniversity !== false ? (friendData.university ? 'var(--text-main)' : 'var(--text-muted)') : 'var(--text-muted)'
                             }}>
@@ -230,7 +230,7 @@ const FriendProfile = () => {
                         <div>
                             <label style={{ display: 'block', fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '0.5rem' }}>Major / Field of Study</label>
                             <div style={{
-                                padding: '1rem', background: 'rgba(255,255,255,0.02)',
+                                padding: '1rem', background: 'var(--bg-main)',
                                 borderRadius: '12px', border: '1px solid var(--glass-border)',
                                 color: friendData.showMajor !== false ? (friendData.major ? 'var(--text-main)' : 'var(--text-muted)') : 'var(--text-muted)'
                             }}>
@@ -241,7 +241,7 @@ const FriendProfile = () => {
                         <div>
                             <label style={{ display: 'block', fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '0.5rem' }}>Friends</label>
                             <div style={{
-                                padding: '1rem', background: 'rgba(255,255,255,0.02)',
+                                padding: '1rem', background: 'var(--bg-main)',
                                 borderRadius: '12px', border: '1px solid var(--glass-border)',
                                 color: 'var(--text-main)'
                             }}>

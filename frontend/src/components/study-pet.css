@@ -1,0 +1,48 @@
+.study-pet { display: block; flex: none; overflow: visible; }
+.study-pet-body,
+.study-pet-zz { transform-box: fill-box; transform-origin: 50% 100%; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .study-pet[data-mood="asleep"] .study-pet-body { animation: study-pet-breathe 3.6s ease-in-out infinite; }
+  .study-pet[data-mood="asleep"] .study-pet-zz { animation: study-pet-float 3.6s ease-in-out infinite; }
+  .study-pet[data-mood="study"] .study-pet-body { animation: study-pet-bob 2.8s ease-in-out infinite; }
+}
+
+@keyframes study-pet-breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.015, .98); } }
+@keyframes study-pet-float { 0%, 100% { opacity: .55; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-3px); } }
+@keyframes study-pet-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.5px); } }
+
+/* Dashboard card */
+.pet-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 22px;
+  padding: 20px 24px;
+  border: 1px solid var(--glass-border);
+  border-radius: 8px;
+  background: var(--bg-primary);
+  color: var(--text-main);
+}
+.pet-card[aria-busy="true"] { min-height: 172px; }
+.pet-card-art { display: grid; place-items: center; width: 132px; aspect-ratio: 1; border-radius: 50%; background: var(--theme-hover); }
+.pet-card-copy { min-width: 0; }
+.pet-card-kicker { color: var(--text-muted); font-size: 14px; font-weight: 600; }
+.pet-card h2 { margin: 2px 0 6px; font-size: 24px; line-height: 1.2; }
+.pet-card-note { color: var(--text-muted); font-size: 15px; line-height: 1.5; }
+.pet-card-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.pet-card-actions a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; font-size: 15px; text-decoration: none; }
+
+.pet-growth-bar { height: 8px; margin-top: 12px; border-radius: 999px; background: var(--theme-hover); overflow: hidden; }
+.pet-growth-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--theme-progress, var(--primary-accent)); }
+
+/* Focus timer companion */
+.focus-pet { display: flex; align-items: center; gap: 6px; margin: 0 auto 16px; padding: 8px 14px 8px 8px; width: fit-content; max-width: 100%; border-radius: 8px; background: var(--theme-hover); color: var(--text-main); text-align: left; }
+.focus-pet p { font-size: 14px; font-weight: 600; line-height: 1.4; }
+.focus-pet--empty { padding: 10px 14px; font-size: 14px; color: var(--text-muted); }
+.focus-pet--empty a { color: var(--primary-accent); font-weight: 600; }
+
+@media (max-width: 560px) {
+  .pet-card { grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 14px; padding: 16px; }
+  .pet-card-art { width: 108px; }
+}

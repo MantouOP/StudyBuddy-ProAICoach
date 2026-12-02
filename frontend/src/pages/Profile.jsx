@@ -381,6 +381,7 @@ const Profile = ({ user }) => {
                                 boxShadow: userData?.equippedBorder ? 'none' : '0 8px 32px rgba(236, 72, 153, 0.4)',
                                 border: userData?.equippedBorder ? 'none' : 'none',
                                 position: 'relative',
+                                overflow: 'hidden',
                                 cursor: 'pointer'
                             }}
                             onClick={() => setIsAvatarModalOpen(true)}
@@ -415,7 +416,7 @@ const Profile = ({ user }) => {
                                 <span style={{
                                     display: 'inline-block',
                                     padding: '0.25rem 0.75rem',
-                                    background: 'rgba(99, 102, 241, 0.1)',
+                                    background: 'var(--bg-main)',
                                     border: '1px solid rgba(99, 102, 241, 0.2)',
                                     borderRadius: '99px',
                                     color: 'var(--primary-accent)',
@@ -451,7 +452,7 @@ const Profile = ({ user }) => {
                         display: 'flex',
                         alignItems: 'center',
                         gap: '1rem',
-                        background: 'rgba(0,0,0,0.2)',
+                        background: 'var(--bg-main)',
                         padding: '1rem 1.5rem',
                         borderRadius: '16px',
                         border: '1px solid var(--glass-border)'
@@ -473,15 +474,15 @@ const Profile = ({ user }) => {
                 {/* Progress Bar Container */}
                 <div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem', fontSize: '0.875rem' }}>
-                        <span style={{ color: 'var(--text-muted)' }}>Total Focus: <span style={{ color: 'white' }}>{studyHours.toFixed(1)} hrs</span></span>
+                        <span style={{ color: 'var(--text-muted)' }}>Total Focus: <span style={{ color: 'var(--text-main)' }}>{studyHours.toFixed(1)} hrs</span></span>
                         {rank.nextAt && (
-                            <span style={{ color: 'var(--text-muted)' }}>Next Rank: <span style={{ color: 'white' }}>{rank.nextAt} hrs</span></span>
+                            <span style={{ color: 'var(--text-muted)' }}>Next Rank: <span style={{ color: 'var(--text-main)' }}>{rank.nextAt} hrs</span></span>
                         )}
                     </div>
                     <div style={{
                         width: '100%',
                         height: '12px',
-                        background: 'rgba(0,0,0,0.4)',
+                        background: 'var(--bg-main)',
                         borderRadius: '99px',
                         overflow: 'hidden',
                         position: 'relative'
@@ -541,7 +542,7 @@ const Profile = ({ user }) => {
                                 />
                             ) : (
                                 <div style={{
-                                    background: 'rgba(99, 102, 241, 0.1)', border: '1px solid var(--primary-glow)',
+                                    background: 'var(--bg-main)', border: '1px solid var(--primary-glow)',
                                     padding: '0.75rem 1rem', borderRadius: '12px', display: 'inline-flex', alignItems: 'center', gap: '8px'
                                 }}>
                                     <span style={{ fontWeight: '600', color: 'var(--text-main)' }}>
@@ -616,7 +617,7 @@ const Profile = ({ user }) => {
                                     className={getBorderClass(border.color)}
                                     style={{
                                         width: '50px', height: '50px', borderRadius: '50%',
-                                        background: isUnlocked ? 'var(--bg-main)' : 'rgba(0,0,0,0.4)',
+                                        background: isUnlocked ? 'var(--bg-main)' : 'var(--bg-main)',
                                         cursor: isUnlocked ? 'pointer' : 'not-allowed',
                                         transition: 'all 0.2s',
                                         transform: isEquipped ? 'scale(1.15)' : 'scale(1)',
@@ -701,7 +702,7 @@ const Profile = ({ user }) => {
                         onClick={() => setShowTitlesModal(true)}
                         style={{
                             padding: '0.3rem 0.75rem', borderRadius: '99px',
-                            background: 'rgba(255,255,255,0.05)', border: '1px dashed rgba(255,255,255,0.2)',
+                            background: 'var(--bg-main)', border: '1px dashed rgba(255,255,255,0.2)',
                             color: 'var(--text-muted)', fontSize: '0.8rem', cursor: 'pointer'
                         }}
                     >
@@ -742,7 +743,7 @@ const Profile = ({ user }) => {
                                 <div style={{
                                     width: '260px', height: '260px', borderRadius: '50%',
                                     overflow: 'hidden', position: 'relative',
-                                    background: 'rgba(0,0,0,0.35)',
+                                    background: 'var(--bg-main)',
                                     border: '2px solid var(--primary-accent)'
                                 }}>
                                     <img
@@ -821,7 +822,7 @@ const Profile = ({ user }) => {
                                             onClick={() => !isSavingAvatar && handleAvatarSelect(url)}
                                             style={{
                                                 width: '80px', height: '80px', borderRadius: '50%',
-                                                background: 'rgba(255,255,255,0.05)',
+                                                background: 'var(--bg-main)',
                                                 cursor: isSavingAvatar ? 'not-allowed' : 'pointer',
                                                 transition: 'transform 0.2s',
                                                 border: (userData?.photoURL || user?.photoURL) === url ? '3px solid var(--primary-accent)' : '3px solid transparent',
@@ -907,7 +908,7 @@ const Profile = ({ user }) => {
                                             style={{
                                                 padding: '0.85rem 1rem',
                                                 borderRadius: '12px',
-                                                background: isEquipped ? c.border : isUnlocked ? c.bg : 'rgba(255,255,255,0.02)',
+                                                background: isEquipped ? c.border : isUnlocked ? c.bg : 'var(--bg-main)',
                                                 border: `1px solid ${isEquipped ? c.text : isUnlocked ? c.border : 'rgba(255,255,255,0.08)'}`,
                                                 transition: 'all 0.15s',
                                                 boxShadow: isEquipped ? `0 0 12px ${c.border}` : 'none',
@@ -921,7 +922,7 @@ const Profile = ({ user }) => {
                                                     {!isUnlocked && <Lock size={12} color="rgba(255,255,255,0.3)" />}
                                                     {isEquipped ? `✦ ${t.name}` : t.name}
                                                 </span>
-                                                <span style={{ fontSize: '0.7rem', padding: '0.1rem 0.4rem', borderRadius: '4px', background: 'rgba(0,0,0,0.2)', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
+                                                <span style={{ fontSize: '0.7rem', padding: '0.1rem 0.4rem', borderRadius: '4px', background: 'var(--bg-main)', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
                                                     {t.category}
                                                 </span>
                                             </div>
@@ -948,7 +949,7 @@ const Profile = ({ user }) => {
                                                         ? 'rgba(0,0,0,0.25)'
                                                         : isUnlocked
                                                             ? c.text
-                                                            : 'rgba(255,255,255,0.05)',
+                                                            : 'var(--bg-main)',
                                                     color: isEquipped ? 'rgba(255,255,255,0.7)' : isUnlocked ? '#0f0f0f' : 'rgba(255,255,255,0.2)',
                                                     letterSpacing: '0.03em'
                                                 }}

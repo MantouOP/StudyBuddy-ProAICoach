@@ -338,11 +338,11 @@ const Quiz = ({ user }) => {
                                 <div key={qh.id}
                                     onClick={() => startReview(qh)}
                                     style={{
-                                        background: 'rgba(0,0,0,0.2)', padding: '1rem', borderRadius: '12px', border: '1px solid var(--glass-border)',
+                                        background: 'var(--bg-main)', padding: '1rem', borderRadius: '12px', border: '1px solid var(--glass-border)',
                                         cursor: 'pointer', transition: 'background 0.2s', display: 'flex', justifyContent: 'space-between', alignItems: 'center'
                                     }}
-                                    onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,0.05)'}
-                                    onMouseLeave={e => e.currentTarget.style.background = 'rgba(0,0,0,0.2)'}
+                                    onMouseEnter={e => e.currentTarget.style.background = 'var(--bg-main)'}
+                                    onMouseLeave={e => e.currentTarget.style.background = 'var(--bg-main)'}
                                 >
                                     <div>
                                         <h4 style={{ color: 'var(--primary-accent)', marginBottom: '4px' }}>{qh.topic || 'Untitled Topic'}</h4>
@@ -411,7 +411,7 @@ const Quiz = ({ user }) => {
                                     const isCorrectOpt = opt === quiz[currentQIndex].correctAnswer;
                                     const isSelected = selectedAnswers[currentQIndex] === opt;
 
-                                    let bg = 'rgba(255,255,255,0.05)';
+                                    let bg = 'var(--bg-main)';
                                     let border = 'var(--glass-border)';
 
                                     if (isAnswered) {
@@ -446,7 +446,7 @@ const Quiz = ({ user }) => {
                             </div>
 
                             {isAnswered && (
-                                <div className="fade-in" style={{ background: 'rgba(0,0,0,0.2)', padding: '1rem', borderRadius: '12px', marginBottom: '1.5rem' }}>
+                                <div className="fade-in" style={{ background: 'var(--bg-main)', padding: '1rem', borderRadius: '12px', marginBottom: '1.5rem' }}>
                                     <strong style={{ color: 'var(--primary-accent)' }}>Explanation: </strong>
                                     <span style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>{quiz[currentQIndex].explanation}</span>
                                 </div>
@@ -530,7 +530,7 @@ const Quiz = ({ user }) => {
                                                     const isCorrectOpt = opt === q.correctAnswer;
                                                     const isSelectedOpt = opt === userAnswer;
 
-                                                    let bg = 'rgba(255,255,255,0.02)';
+                                                    let bg = 'var(--bg-main)';
                                                     let border = 'var(--glass-border)';
 
                                                     if (isCorrectOpt) {
@@ -556,7 +556,7 @@ const Quiz = ({ user }) => {
                                                 })}
                                             </div>
 
-                                            <div style={{ background: 'rgba(0,0,0,0.2)', padding: '0.8rem', borderRadius: '8px', borderLeft: `4px solid ${isCorrect ? 'var(--success)' : 'var(--danger)'}` }}>
+                                            <div style={{ background: 'var(--bg-main)', padding: '0.8rem', borderRadius: '8px', borderLeft: `4px solid ${isCorrect ? 'var(--success)' : 'var(--danger)'}` }}>
                                                 <strong style={{ color: isCorrect ? 'var(--success)' : 'var(--danger)', display: 'block', marginBottom: '4px', fontSize: '0.9rem' }}>
                                                     {isCorrect ? 'Correct!' : 'Incorrect.'}
                                                 </strong>

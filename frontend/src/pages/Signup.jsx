@@ -1,24 +1,10 @@
-import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { createUserWithEmailAndPassword, signInWithRedirect } from 'firebase/auth';
-import { collection, query, where, getDocs, doc, setDoc, getDoc } from 'firebase/firestore';
-import { auth, db, googleProvider, githubProvider } from '../firebase';
-import { BrainCircuit, Github } from 'lucide-react';
-
-const socialProviders = [
-    {
-        name: 'Google',
-        provider: googleProvider,
-        icon: <img src="https://www.google.com/favicon.ico" alt="" style={{ width: '18px', height: '18px' }} />,
-        buttonStyle: { backgroundColor: 'white', color: '#333' }
-    },
-    {
-        name: 'GitHub',
-        provider: githubProvider,
-        icon: <Github size={18} />,
-        buttonStyle: { backgroundColor: 'white', color: '#333' }
-    }
-];
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { createUserWithEmailAndPassword } from 'firebase/auth';
+import { doc, setDoc } from 'firebase/firestore';
+import { auth, db } from '../firebase';
+import AuthPage from '../components/AuthPage';
+import { signInWithSocialProvider } from '../utils/socialSignIn';
 
 const Signup = () => {
     const [username, setUsername] = useState('');
@@ -78,10 +64,7 @@ const Signup = () => {
         setError('');
         setLoading(true);
         try {
-            // Use redirect instead of popup to avoid popup-blocked errors
-            await signInWithRedirect(auth, provider);
-            // Page will redirect to Google/GitHub — no further code runs here.
-            // When the user returns, App.jsx's getRedirectResult handles profile setup.
+            await signInWithSocialProvider(provider);
         } catch (err) {
             setError(`${providerName} sign-up failed: ` + err.message);
             setLoading(false);
@@ -89,81 +72,20 @@ const Signup = () => {
     };
 
     return (
-        <div className="app-container" style={{ justifyContent: 'center', alignItems: 'center' }}>
-            <div className="glass-card fade-in" style={{ maxWidth: '400px', width: '100%', padding: '2.5rem' }}>
-                <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-                    <BrainCircuit size={48} color="var(--secondary-accent)" style={{ marginBottom: '1rem', margin: '0 auto' }} />
-                    <h2 className="text-gradient" style={{ fontSize: '2rem', marginBottom: '0.5rem' }}>
-                        Join StudyBuddy
-                    </h2>
-                    <p style={{ color: 'var(--text-muted)' }}>
-                        Supercharge your study sessions today.
-                    </p>
-                </div>
-
-                {error && <div style={{ color: 'var(--danger)', marginBottom: '1rem', textAlign: 'center', fontSize: '0.9rem' }}>{error}</div>}
-
-                <form onSubmit={handleEmailSignup} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-                    <div>
-                        <input
-                            type="text"
-                            placeholder="Username"
-                            className="input-field"
-                            value={username}
-                            onChange={(e) => setUsername(e.target.value)}
-                            required
-                        />
-                    </div>
-                    <div>
-                        <input
-                            type="email"
-                            placeholder="Email Address"
-                            className="input-field"
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
-                            required
-                        />
-                    </div>
-                    <div>
-                        <input
-                            type="password"
-                            placeholder="Password (min 6 chars)"
-                            className="input-field"
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                            required
-                        />
-                    </div>
-                    <button type="submit" className="btn-primary" disabled={loading} style={{ marginTop: '0.5rem' }}>
-                        {loading ? 'Creating Account...' : 'Sign Up'}
-                    </button>
-
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginTop: '0.5rem', marginBottom: '0.5rem' }}>
-                        <hr style={{ flex: 1, borderColor: 'rgba(255,255,255,0.1)' }} />
-                        <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>OR</span>
-                        <hr style={{ flex: 1, borderColor: 'rgba(255,255,255,0.1)' }} />
-                    </div>
-
-                    {socialProviders.map(({ name, provider, icon, buttonStyle }) => (
-                        <button
-                            key={name}
-                            type="button"
-                            onClick={() => handleSocialSignup(provider, name)}
-                            className="btn-secondary"
-                            disabled={loading}
-                            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem', ...buttonStyle }}
-                        >
-                            {icon}
-                            Sign up with {name}
-                        </button>
-                    ))}
-                </form>
-
-                <p style={{ textAlign: 'center', marginTop: '1.5rem', color: 'var(--text-muted)' }}>
-                    Already have an account? <Link to="/login" style={{ color: 'var(--secondary-accent)', textDecoration: 'none', fontWeight: '500' }}>Sign in</Link>
-                </p>
-            </div>
-        </div>
+        <AuthPage mode="signup" error={error} loading={loading} onSubmit={handleEmailSignup} onProvider={handleSocialSignup}>
+            <label className="auth-field">
+                <span>Username</span>
+                <input type="text" autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} required />
+            </label>
+            <label className="auth-field">
+                <span>Email address</span>
+                <input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+            </label>
+            <label className="auth-field">
+                <span>Password <span>(at least 6 characters)</span></span>
+                <input type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+            </label>
+        </AuthPage>
     );
 };
 

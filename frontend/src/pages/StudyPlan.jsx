@@ -287,7 +287,7 @@ const StudyPlan = ({ user }) => {
                         ) : (
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                                 {plan.map((daySchema, idx) => (
-                                    <div key={idx} style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid var(--glass-border)', borderRadius: '12px', padding: '1rem' }}>
+                                    <div key={idx} style={{ background: 'var(--bg-main)', border: '1px solid var(--glass-border)', borderRadius: '12px', padding: '1rem' }}>
                                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
                                             <h4 style={{ color: 'var(--text-main)' }}>{daySchema.day}</h4>
                                             <span style={{ fontSize: '0.8rem', background: 'rgba(99, 102, 241, 0.2)', color: 'var(--primary-accent)', padding: '0.2rem 0.6rem', borderRadius: '20px' }}>
@@ -317,7 +317,7 @@ const StudyPlan = ({ user }) => {
                                 key={sp.id}
                                 onClick={() => handleViewPlan(sp)}
                                 style={{
-                                    background: 'rgba(0,0,0,0.2)',
+                                    background: 'var(--bg-main)',
                                     padding: '1rem',
                                     borderRadius: '12px',
                                     border: '1px solid var(--glass-border)',
@@ -331,11 +331,11 @@ const StudyPlan = ({ user }) => {
                                 }}
                                 onMouseEnter={(e) => {
                                     e.currentTarget.style.transform = 'translateY(-2px)';
-                                    e.currentTarget.style.background = 'rgba(255,255,255,0.05)';
+                                    e.currentTarget.style.background = 'var(--bg-main)';
                                 }}
                                 onMouseLeave={(e) => {
                                     e.currentTarget.style.transform = 'scale(1)';
-                                    e.currentTarget.style.background = 'rgba(0,0,0,0.2)';
+                                    e.currentTarget.style.background = 'var(--bg-main)';
                                 }}
                             >
                                 <div>

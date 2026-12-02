@@ -1,11 +1,19 @@
-import React from 'react';
+import React, { useLayoutEffect, useState } from 'react';
 import { Outlet, NavLink, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, Calendar, BrainCircuit, Timer, LogOut, Trophy, User, Users } from 'lucide-react';
+import { LayoutDashboard, Calendar, BrainCircuit, Sprout, PawPrint, LogOut, Trophy, User, Users, Palette } from 'lucide-react';
 import { auth } from '../firebase';
 import { signOut } from 'firebase/auth';
+import { loadWorkspaceTheme, saveWorkspaceTheme, syncStartupTheme, WORKSPACE_THEMES } from '../utils/workspaceTheme';
+import './workspace.css';
 
-const Layout = () => {
+const Layout = ({ userId }) => {
     const navigate = useNavigate();
+    const [theme, setTheme] = useState(() => loadWorkspaceTheme(userId));
+    const changeTheme = (id) => setTheme(saveWorkspaceTheme(userId, id));
+
+    useLayoutEffect(() => {
+        syncStartupTheme(theme);
+    }, [theme]);
 
     const handleLogout = async () => {
         await signOut(auth);
@@ -13,19 +21,23 @@ const Layout = () => {
     };
 
     return (
-        <div className="app-container">
-            <aside className="sidebar">
-                <div style={{ marginBottom: '2.5rem', padding: '0 10px' }}>
-                    <h1 className="text-gradient" style={{ fontSize: '1.75rem', display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        <img src="/logo.png" alt="StudyBuddy Logo" style={{ width: '36px', height: '36px', objectFit: 'contain', borderRadius: '8px' }} />
-                        StudyBuddy
-                    </h1>
-                    <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', marginTop: '0.25rem' }}>Pro AI Coach</p>
-                </div>
+        <div className="app-container study-workspace" data-study-theme={theme}>
+            <aside className="sidebar liquid-glass">
+                <header className="workspace-sidebar-header">
+                    <NavLink to="/" end className="workspace-brand">
+                        <span className="studybuddy-mark" aria-hidden="true" /> StudyBuddy
+                    </NavLink>
+                    <label className="workspace-theme-control" title="Colour theme">
+                        <Palette size={17} aria-hidden="true" />
+                        <select aria-label="Colour theme" value={theme} onChange={(event) => changeTheme(event.target.value)}>
+                            {WORKSPACE_THEMES.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
+                        </select>
+                    </label>
+                </header>
 
                 <div className="sidebar-links">
-                    <nav className="nav-main">
-                        <NavLink to="/" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+                    <nav className="nav-main" aria-label="Study tools">
+                        <NavLink to="/" end className="nav-link">
                             <LayoutDashboard size={20} /> Dashboard
                         </NavLink>
                         <NavLink to="/plan" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
@@ -35,7 +47,10 @@ const Layout = () => {
                             <BrainCircuit size={20} /> AI Quizzes
                         </NavLink>
                         <NavLink to="/pomodoro" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-                            <Timer size={20} /> Focus Timer
+                            <Sprout size={20} /> Focus Garden
+                        </NavLink>
+                        <NavLink to="/pet" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+                            <PawPrint size={20} /> My Pet
                         </NavLink>
 
                         <NavLink to="/crews" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
@@ -46,23 +61,23 @@ const Layout = () => {
                         </NavLink>
                     </nav>
 
-                    <div className="nav-account">
+                    <nav className="nav-account" aria-label="Account">
                         <NavLink to="/profile" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
                             <User size={20} /> Profile
                         </NavLink>
                         <button
                             onClick={handleLogout}
                             className="nav-link"
-                            style={{ background: 'transparent', border: 'none', cursor: 'pointer', width: '100%', textAlign: 'left' }}
+                            type="button"
                         >
                             <LogOut size={20} /> Logout
                         </button>
-                    </div>
+                    </nav>
                 </div>
             </aside>
 
             <main className="main-content fade-in">
-                <Outlet />
+                <Outlet context={{ theme, changeTheme }} />
             </main>
         </div>
     );
