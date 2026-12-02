@@ -11,13 +11,48 @@
 .focus-plant--1 { --leaf: #a9c87a; --leaf-deep: #61a673; }
 .focus-plant--2 { --leaf: #87c6ad; --leaf-deep: #4f9c86; }
 .focus-plant-soil { position: absolute; bottom: 7%; left: 16%; width: 68%; height: 12%; border-radius: 50%; background: #729575; opacity: .25; }
-.focus-plant-shoot { position: absolute; inset: 6% 12% 13%; transform: scale(var(--growth-scale, 1)); transform-origin: 50% 100%; transition: transform .6s ease-out; }
-.focus-plant-stem { position: absolute; bottom: 0; left: 49%; width: 5%; height: 75%; border-radius: 50% 50% 0 0; background: var(--stem); }
-.focus-plant-leaf { position: absolute; width: 43%; height: 27%; border-radius: 80% 10% 75% 15%; background: var(--leaf-deep); }
-.focus-plant-leaf--lower { left: 8%; bottom: 20%; transform: rotate(20deg) scaleX(-1); }
-.focus-plant-leaf--middle { left: 48%; bottom: 34%; transform: rotate(-17deg); background: var(--leaf); }
-.focus-plant-leaf--upper { left: 10%; bottom: 47%; transform: rotate(32deg) scaleX(-1); }
-.focus-plant-leaf--crown { width: 31%; height: 36%; left: 45%; bottom: 61%; transform: rotate(-22deg); background: var(--leaf); }
+.focus-plant-shoot { position: absolute; inset: 1% 3% 12%; transform: scale(var(--growth-scale, 1)); transform-origin: 50% 100%; transition: transform .65s ease-out; }
+.focus-plant-tree { display: block; width: 100%; height: 100%; overflow: visible; transform-origin: 50% 97%; }
+.focus-plant-bough { transform-origin: 50% 97%; }
+.focus-plant-trunk { fill: var(--stem); }
+.focus-plant-trunk-light { fill: none; stroke: var(--leaf); stroke-width: 1.2; stroke-linecap: round; opacity: .65; }
+.focus-plant-leaf { fill: var(--leaf-deep); }
+.focus-plant-leaf-light { fill: var(--leaf); }
+.focus-plant-vein { fill: none; stroke: color-mix(in srgb, var(--stem) 45%, var(--leaf)); stroke-width: 1; stroke-linecap: round; }
+.focus-plant-layer {
+  opacity: var(--unfold);
+  transform: scale(calc(.35 + .65 * var(--unfold)));
+  transition: opacity .65s ease-out, transform .65s ease-out;
+}
+.focus-plant-branches { transform-origin: 50% 77%; }
+.focus-plant-canopy { transform-origin: 50% 52%; }
+.focus-plant-blossoms { fill: none; stroke: #ffe7a2; stroke-width: 2.2; stroke-linecap: round; transform-origin: 50% 42%; }
+.focus-plant[data-running] .focus-plant-tree { animation: focus-plant-rise .95s cubic-bezier(.22,.72,.29,1) both; }
+.focus-plant[data-running] .focus-plant-bough { animation: focus-plant-breeze 4.8s ease-in-out infinite paused; }
+.focus-plant-drift { fill: var(--leaf-deep); opacity: 0; transition: opacity .3s ease; }
+.focus-plant-drift path { transform-box: fill-box; transform-origin: center; animation: focus-plant-drift 5.2s linear infinite paused; }
+.focus-plant-drift path + path { animation-delay: -2.6s; }
+.focus-plant[data-running="true"] .focus-plant-drift { opacity: .7; }
+.focus-plant[data-running="true"] :is(.focus-plant-bough, .focus-plant-drift path) { animation-play-state: running; }
+
+@keyframes focus-plant-rise {
+  from { opacity: 0; transform: scale(.72) rotate(-7deg); }
+  65% { opacity: 1; transform: scale(1.045) rotate(2deg); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes focus-plant-breeze {
+  0%, 100% { transform: rotate(0); }
+  28% { transform: rotate(5deg); }
+  72% { transform: rotate(-4deg); }
+}
+
+@keyframes focus-plant-drift {
+  0% { opacity: 0; transform: translate(0, 0) rotate(-15deg); }
+  20%, 60% { opacity: 1; }
+  45% { transform: translate(4px, 7px) rotate(45deg); }
+  100% { opacity: 0; transform: translate(-6px, 24px) rotate(125deg); }
+}
 
 .focus-workspace { display: grid; grid-template-columns: minmax(0, 390px) minmax(0, 1fr); grid-template-areas: 'title title' 'timer garden' 'timer rooms' 'history history'; gap: 22px; align-items: start; padding-bottom: 2rem; }
 .focus-workspace > * { min-width: 0; }
@@ -107,5 +142,7 @@ html:has(.focus-timer-dialog[open]) { overflow: hidden; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .focus-plant-shoot { transition: none; }
+  .focus-plant :is(.focus-plant-shoot, .focus-plant-layer, .focus-plant-drift) { transition: none; }
+  .focus-plant[data-running] :is(.focus-plant-tree, .focus-plant-bough, .focus-plant-drift path) { animation: none; }
+  .focus-plant-drift { display: none; }
 }

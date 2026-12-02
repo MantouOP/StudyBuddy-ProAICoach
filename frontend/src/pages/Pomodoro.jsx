@@ -973,7 +973,7 @@ const Pomodoro = ({ user }) => {
                                 display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
                                 pointerEvents: 'none'
                             }}>
-                                {timerMode === 'focus' && <FocusPlant progress={growthProgress} variety={1} />}
+                                {timerMode === 'focus' && <FocusPlant minutes={focusMinutes} progress={growthProgress} variety={1} running={isActive} />}
                                 <span className="focus-timer-time" role="timer" aria-label="Time remaining">{formatTime(timeLeft)}</span>
                                 <p className="focus-timer-label">{timerLabel}</p>
                             </div>

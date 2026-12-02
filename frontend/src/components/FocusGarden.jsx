@@ -42,7 +42,7 @@ export default function FocusGarden({ sessions, historyStatus }) {
                 <ul className="focus-garden-plants" aria-label="Plants from completed focus sessions">
                     {garden.slice(0, visibleCount).map(({ id, date, duration }) => (
                         <li key={id}>
-                            <FocusPlant variety={duration >= 50 ? 2 : duration >= 25 ? 1 : 0} />
+                            <FocusPlant minutes={duration} variety={duration >= 50 ? 2 : duration >= 25 ? 1 : 0} />
                             <strong>{duration} min</strong>
                             <time dateTime={date.toISOString()}>{date.toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</time>
                         </li>
