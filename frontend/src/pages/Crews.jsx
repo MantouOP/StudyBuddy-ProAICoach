@@ -182,7 +182,7 @@ const Crews = ({ user }) => {
                 </div>
             ) : crews.length === 0 ? (
                 <div className="glass-card" style={{ padding: '4rem 2rem', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1rem' }}>
-                    <div style={{ background: 'rgba(255,255,255,0.05)', padding: '1.5rem', borderRadius: '50%' }}>
+                    <div style={{ background: 'var(--theme-hover)', padding: '1.5rem', borderRadius: '50%' }}>
                         <Users size={48} color="var(--text-muted)" />
                     </div>
                     <h3 style={{ fontSize: '1.5rem' }}>No Crews Yet</h3>
@@ -208,8 +208,8 @@ const Crews = ({ user }) => {
                                     </div>
                                 </div>
                                 {crew.leaderId === user.uid && (
-                                    <div title="Crew Leader" style={{ background: 'rgba(251, 191, 36, 0.1)', padding: '6px', borderRadius: '50%' }}>
-                                        <ShieldCheck size={20} color="#fbbf24" />
+                                    <div title="Crew Leader" style={{ background: 'var(--award-tint)', padding: '6px', borderRadius: '50%' }}>
+                                        <ShieldCheck size={20} color="var(--award)" />
                                     </div>
                                 )}
                             </div>

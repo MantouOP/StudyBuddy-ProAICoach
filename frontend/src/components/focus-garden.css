@@ -126,7 +126,7 @@ html:has(.focus-timer-dialog[open]) { overflow: hidden; }
 .focus-garden-header h2 { display: flex; align-items: center; gap: 8px; font-size: 25px; letter-spacing: 0; }
 .focus-garden-header p { margin-top: 5px; color: var(--text-muted); font-size: 14px; }
 .focus-garden-filters { display: inline-flex; align-items: center; gap: 3px; padding: 3px; border: 1px solid var(--glass-border); border-radius: 7px; }
-.focus-garden-filters button, .focus-garden-more { min-height: 32px; border: 0; background: transparent; color: var(--primary-accent); padding: 5px 9px; border-radius: 4px; font: 600 13px Inter, sans-serif; cursor: pointer; }
+.focus-garden-filters button, .focus-garden-more { min-height: 32px; border: 0; background: transparent; color: var(--primary-accent); padding: 5px 9px; border-radius: 4px; font: 600 13px Outfit, Inter, sans-serif; cursor: pointer; }
 .focus-garden-filters button[aria-pressed="true"] { background: var(--theme-button); color: white; }
 .focus-garden-plants { display: grid; grid-template-columns: repeat(auto-fit, minmax(81px, 1fr)); gap: 12px; list-style: none; margin: 21px 0 5px; }
 .focus-garden-plants li { display: grid; justify-items: center; align-content: start; min-height: 117px; padding: 0 2px 7px; border-bottom: 1px solid var(--glass-border); text-align: center; }

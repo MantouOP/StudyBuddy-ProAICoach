@@ -182,28 +182,28 @@ const CrewDetail = ({ user }) => {
                                     alignItems: 'center',
                                     padding: '1rem',
                                     borderRadius: '12px',
-                                    background: isMe ? 'rgba(99, 102, 241, 0.15)' : 'rgba(255,255,255,0.03)',
+                                    background: isMe ? 'var(--theme-hover)' : 'transparent',
                                     border: isMe ? '1px solid var(--primary-accent)' : '1px solid transparent',
                                     transition: 'all 0.2s',
                                     cursor: 'pointer'
                                 }}
-                                onMouseEnter={e => e.currentTarget.style.background = isMe ? 'rgba(99, 102, 241, 0.2)' : 'rgba(255,255,255,0.08)'}
-                                onMouseLeave={e => e.currentTarget.style.background = isMe ? 'rgba(99, 102, 241, 0.15)' : 'rgba(255,255,255,0.03)'}
+                                onMouseEnter={e => e.currentTarget.style.background = 'var(--theme-hover)'}
+                                onMouseLeave={e => e.currentTarget.style.background = isMe ? 'var(--theme-hover)' : 'transparent'}
                             >
 
                                 <div style={{ marginRight: '1rem', display: 'flex', justifyContent: 'center', width: '30px' }}>
-                                    {index === 0 ? <div style={{ width: '28px', height: '28px', background: 'var(--warning)', borderRadius: '50%', color: 'black', display: 'flex', justifyContent: 'center', alignItems: 'center', fontWeight: 'bold', fontSize: '0.9rem', boxShadow: '0 0 10px rgba(251,191,36,0.5)' }}>1</div> :
-                                        index === 1 ? <div style={{ width: '28px', height: '28px', background: '#94a3b8', borderRadius: '50%', color: 'white', display: 'flex', justifyContent: 'center', alignItems: 'center', fontWeight: 'bold', fontSize: '0.9rem' }}>2</div> :
+                                    {index === 0 ? <div style={{ width: '28px', height: '28px', background: 'var(--award)', borderRadius: '50%', color: '#fff', display: 'flex', justifyContent: 'center', alignItems: 'center', fontWeight: 'bold', fontSize: '0.9rem', boxShadow: '0 0 10px rgba(251,191,36,0.5)' }}>1</div> :
+                                        index === 1 ? <div style={{ width: '28px', height: '28px', background: '#64748b', borderRadius: '50%', color: 'white', display: 'flex', justifyContent: 'center', alignItems: 'center', fontWeight: 'bold', fontSize: '0.9rem' }}>2</div> :
                                             index === 2 ? <div style={{ width: '28px', height: '28px', background: '#b45309', borderRadius: '50%', color: 'white', display: 'flex', justifyContent: 'center', alignItems: 'center', fontWeight: 'bold', fontSize: '0.9rem' }}>3</div> :
                                                 <div style={{ width: '28px', height: '28px', color: 'var(--text-muted)', display: 'flex', justifyContent: 'center', alignItems: 'center', fontWeight: 'bold', fontSize: '1rem' }}>{index + 1}</div>}
                                 </div>
 
                                 <div style={{ flex: 1, display: 'flex', alignItems: 'center', gap: '1rem' }}>
                                     <div style={{ position: 'relative' }}>
-                                        <img src={member.photoURL || `${AVATAR_API}${member.username || 'default'}`} alt="Avatar" style={{ width: '48px', height: '48px', borderRadius: '50%', background: 'rgba(255,255,255,0.1)', objectFit: 'cover' }} />
+                                        <img src={member.photoURL || `${AVATAR_API}${member.username || 'default'}`} alt="Avatar" style={{ width: '48px', height: '48px', borderRadius: '50%', background: 'var(--theme-hover)', objectFit: 'cover' }} />
                                         {isLeader && (
                                             <div style={{ position: 'absolute', bottom: '-4px', right: '-4px', background: 'var(--bg-main)', borderRadius: '50%', padding: '2px' }} title="Crew Leader">
-                                                <ShieldCheck size={16} color="#fbbf24" style={{ filter: 'drop-shadow(0 0 2px rgba(251,191,36,0.8))' }} />
+                                                <ShieldCheck size={16} color="var(--award)" />
                                             </div>
                                         )}
                                     </div>
@@ -215,7 +215,7 @@ const CrewDetail = ({ user }) => {
                                                 {isMe && " (You)"}
                                             </h4>
                                             {isLeader && (
-                                                <span style={{ background: 'rgba(251, 191, 36, 0.2)', color: '#fbbf24', padding: '2px 8px', borderRadius: '12px', fontSize: '0.7rem', fontWeight: 'bold' }}>LEADER</span>
+                                                <span style={{ background: 'var(--award-tint)', color: 'var(--award-ink)', padding: '2px 8px', borderRadius: '12px', fontSize: '0.7rem', fontWeight: 'bold' }}>LEADER</span>
                                             )}
                                         </div>
                                         <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>

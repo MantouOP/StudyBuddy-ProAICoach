@@ -11,19 +11,10 @@ import FocusPetBuddy from '../components/FocusPetBuddy';
 import TimerAlertSettings from '../components/TimerAlertSettings';
 import { getGrowthProgress } from '../utils/focusGarden';
 import { WORKSPACE_THEMES } from '../utils/workspaceTheme';
+import { RANK_BORDER_REWARDS } from '../utils/ranks';
 import { createTimerAudio, loadTimerAlertPreferences, saveTimerAlertPreferences, showDesktopTimerAlert } from '../utils/timerAlerts';
 
 const POMODORO_STATE_KEY = 'pomodoroState';
-
-const RANK_BORDER_REWARDS = [
-    { title: 'Silver Scholar', color: '#cbd5e1', unlockAt: 5 },
-    { title: 'Gold Academic', color: '#fbbf24', unlockAt: 15 },
-    { title: 'Platinum Prodigy', color: '#2dd4bf', unlockAt: 30 },
-    { title: 'Diamond Researcher', color: '#38bdf8', unlockAt: 50 },
-    { title: 'Immortal Genius', color: '#e11d48', unlockAt: 100 },
-    { title: 'Radiant Polymath', color: '#fef08a', unlockAt: 150 },
-    { title: 'Transcendent Luminary', color: '#c084fc', unlockAt: 250 }
-];
 
 const generateRoomCode = () => {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -1159,7 +1150,7 @@ const Pomodoro = ({ user }) => {
                                 </p>
                             </div>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                                <div style={{ background: 'rgba(255,255,255,0.1)', padding: '4px 10px', borderRadius: '20px', fontSize: '0.85rem', fontWeight: 'bold' }}>
+                                <div style={{ background: 'var(--theme-hover)', padding: '4px 10px', borderRadius: '20px', fontSize: '0.85rem', fontWeight: 'bold' }}>
                                     {session.duration} min
                                 </div>
                                 <button

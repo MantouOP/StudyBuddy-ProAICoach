@@ -304,7 +304,7 @@ const Quiz = ({ user }) => {
                                 />
                             </div>
                             <div style={{ marginBottom: '1.5rem', textAlign: 'left' }}>
-                                <label style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.85rem', color: 'var(--text-muted)' }}>Description <span style={{ color: 'rgba(255,255,255,0.3)', fontStyle: 'italic' }}>(optional)</span></label>
+                                <label style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.85rem', color: 'var(--text-muted)' }}>Description <span style={{ color: 'var(--text-muted)', fontStyle: 'italic' }}>(optional)</span></label>
                                 <textarea
                                     className="input-field"
                                     value={description}
@@ -349,7 +349,7 @@ const Quiz = ({ user }) => {
                                         <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{new Date(qh.createdAt).toLocaleDateString()}</p>
                                     </div>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                                        <div style={{ background: 'rgba(255,255,255,0.1)', padding: '6px 12px', borderRadius: '20px', fontSize: '0.9rem', fontWeight: 'bold' }}>
+                                        <div style={{ background: 'var(--theme-hover)', padding: '6px 12px', borderRadius: '20px', fontSize: '0.9rem', fontWeight: 'bold' }}>
                                             {qh.score} / {qh.total}
                                         </div>
                                         <button
@@ -507,7 +507,7 @@ const Quiz = ({ user }) => {
                                     <button onClick={handleExportReviewedQuiz} className="btn-secondary" style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '0.4rem 0.8rem', fontSize: '0.85rem' }}>
                                         <Download size={16} /> Export Quiz
                                     </button>
-                                    <div style={{ background: 'rgba(255,255,255,0.1)', padding: '6px 12px', borderRadius: '20px', fontWeight: 'bold' }}>
+                                    <div style={{ background: 'var(--theme-hover)', padding: '6px 12px', borderRadius: '20px', fontWeight: 'bold' }}>
                                         Score: {reviewQuiz.score} / {reviewQuiz.total}
                                     </div>
                                 </div>
@@ -556,7 +556,7 @@ const Quiz = ({ user }) => {
                                                 })}
                                             </div>
 
-                                            <div style={{ background: 'var(--bg-main)', padding: '0.8rem', borderRadius: '8px', borderLeft: `4px solid ${isCorrect ? 'var(--success)' : 'var(--danger)'}` }}>
+                                            <div style={{ background: 'var(--bg-main)', padding: '0.8rem', borderRadius: '8px', border: `1px solid ${isCorrect ? 'var(--success)' : 'var(--danger)'}` }}>
                                                 <strong style={{ color: isCorrect ? 'var(--success)' : 'var(--danger)', display: 'block', marginBottom: '4px', fontSize: '0.9rem' }}>
                                                     {isCorrect ? 'Correct!' : 'Incorrect.'}
                                                 </strong>

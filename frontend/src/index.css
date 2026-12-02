@@ -1,39 +1,35 @@
 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600&display=swap');
 
 :root {
-  /* Color Palette */
-  --bg-primary: #0f172a;
-  /* Slate 900 */
-  --bg-secondary: #020617;
-  /* Slate 950 */
-
-  --primary-accent: #6366f1;
-  /* Indigo 500 */
-  --primary-glow: rgba(99, 102, 241, 0.4);
-
-  --secondary-accent: #ec4899;
-  /* Pink 500 */
-  --secondary-glow: rgba(236, 72, 153, 0.4);
-
-  --text-main: #f8fafc;
-  /* Slate 50 */
-  --text-muted: #94a3b8;
-  /* Slate 400 */
-
-  --glass-bg: rgba(30, 41, 59, 0.4);
-  /* Slate 800 with opacity */
-  --glass-border: rgba(255, 255, 255, 0.1);
-  --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
-
-  --danger: #ef4444;
-  --success: #10b981;
-  --warning: #f59e0b;
+  /* Light Forest fallbacks. Each workspace theme in components/workspace.css sets the real values. */
+  --bg-primary: #fff;
+  --bg-secondary: #f4f7ef;
+  --primary-accent: #275944;
+  --primary-glow: rgba(39, 89, 68, 0.17);
+  --secondary-accent: #48694e;
+  --secondary-glow: rgba(72, 105, 78, 0.16);
+  --text-main: #162c24;
+  --text-muted: #4a6256;
+  --glass-bg: #fff;
+  --glass-border: #cedbcd;
+  --glass-shadow: none;
+  --danger: #a8312d;
+  --success: #226b4d;
+  --warning: #906117;
 }
 
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
+}
+
+/* Form controls don't inherit the page font by default, so buttons fell back to Arial. */
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
 }
 
 html,
@@ -121,16 +117,14 @@ h6 {
   letter-spacing: -0.02em;
 }
 
+/* Old class name, kept because many headings use it. Headings are plain text now. */
 .text-gradient {
-  background: linear-gradient(135deg, var(--primary-accent), var(--secondary-accent));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: var(--text-main);
 }
 
 /* Components */
 .btn-primary {
-  background: linear-gradient(135deg, var(--primary-accent), var(--secondary-accent));
+  background: var(--primary-accent);
   color: white;
   border: none;
   padding: 0.75rem 1.5rem;
@@ -160,8 +154,7 @@ h6 {
 }
 
 .btn-primary:hover {
-  transform: scale(1.02) translateY(-2px);
-  box-shadow: 0 10px 20px rgba(236, 72, 153, 0.3);
+  filter: brightness(0.91);
 }
 
 .btn-primary:hover::before {
@@ -187,7 +180,7 @@ h6 {
 /* Forms */
 .input-field {
   width: 100%;
-  background: rgba(15, 23, 42, 0.6);
+  background: var(--bg-primary);
   border: 1px solid var(--glass-border);
   color: var(--text-main);
   padding: 0.875rem 1.25rem;
@@ -204,7 +197,7 @@ h6 {
 
 .input-field:focus {
   border-color: var(--primary-accent);
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+  box-shadow: 0 0 0 3px var(--primary-glow);
 }
 
 /* Layout Utilities */
@@ -253,13 +246,7 @@ h6 {
 
 .nav-link:hover,
 .nav-link.active {
-  background: rgba(255, 255, 255, 0.05);
   color: var(--text-main);
-}
-
-.nav-link.active {
-  background: linear-gradient(90deg, rgba(99, 102, 241, 0.15), transparent);
-  border-left: 3px solid var(--primary-accent);
 }
 
 .sidebar-links,
@@ -365,7 +352,6 @@ h6 {
   }
 
   .nav-link.active {
-    border-left: none;
     border-bottom: 2px solid var(--primary-accent);
   }
 

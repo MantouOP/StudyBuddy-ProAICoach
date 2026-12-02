@@ -5,6 +5,8 @@ import { db } from '../firebase';
 import { updateProfile } from 'firebase/auth';
 import { Mail, GraduationCap, BookOpen, Clock, Activity, Edit2, Check, Trophy, Medal, Star, Crown, Zap, Code, Terminal, Brain, Camera, Lock, X } from 'lucide-react';
 import { getBorderClass } from '../utils/borders';
+import { ALL_RANK_BORDERS as ALL_BORDERS, getRank } from '../utils/ranks';
+import RankIcon from '../components/RankIcon';
 
 const AVATAR_API = "https://api.dicebear.com/9.x/bottts/svg?seed=";
 const AVATARS = Array.from({ length: 50 }, (_, i) => `${AVATAR_API}CuteBot${i}`);
@@ -39,17 +41,6 @@ const createCroppedAvatarDataUrl = (src, crop, outputSize = 320, quality = 0.86)
     };
     image.src = src;
 });
-
-const ALL_BORDERS = [
-    { title: 'Iron Novice', color: '#57534e', unlockAt: 0 },
-    { title: 'Silver Scholar', color: '#cbd5e1', unlockAt: 5 },
-    { title: 'Gold Academic', color: '#fbbf24', unlockAt: 15 },
-    { title: 'Platinum Prodigy', color: '#2dd4bf', unlockAt: 30 },
-    { title: 'Diamond Researcher', color: '#38bdf8', unlockAt: 50 },
-    { title: 'Immortal Genius', color: '#e11d48', unlockAt: 100 },
-    { title: 'Radiant Polymath', color: '#fef08a', unlockAt: 150 },
-    { title: 'Transcendent Luminary', color: '#c084fc', unlockAt: 250 }
-];
 
 const ALL_TITLES = [
     // 💻 Computer Science & Coding (unlocks 0-50h)
@@ -161,15 +152,10 @@ const ALL_TITLES = [
     { id: 100, name: 'StudyBuddy Supreme', desc: 'The ultimate user of the app.', category: 'Elite', unlockAt: 2000 },
 ];
 
-const CATEGORY_COLORS = {
-    'Coding': { bg: 'rgba(96, 165, 250, 0.15)', border: 'rgba(96, 165, 250, 0.4)', text: '#60a5fa' },
-    'Hardware': { bg: 'rgba(52, 211, 153, 0.15)', border: 'rgba(52, 211, 153, 0.4)', text: '#34d399' },
-    'Math': { bg: 'rgba(167, 139, 250, 0.15)', border: 'rgba(167, 139, 250, 0.4)', text: '#a78bfa' },
-    'Gaming': { bg: 'rgba(251, 191, 36, 0.15)', border: 'rgba(251, 191, 36, 0.4)', text: '#fbbf24' },
-    'Business': { bg: 'rgba(244, 114, 182, 0.15)', border: 'rgba(244, 114, 182, 0.4)', text: '#f472b6' },
-    'Vibes': { bg: 'rgba(56, 189, 248, 0.15)', border: 'rgba(56, 189, 248, 0.4)', text: '#38bdf8' },
-    'Elite': { bg: 'rgba(251, 191, 36, 0.15)', border: 'rgba(251, 191, 36, 0.6)', text: '#fbbf24' },
-};
+// Title chips follow the workspace theme. Elite titles use the award gold.
+const TITLE_CHIP = { bg: 'var(--theme-hover)', border: 'var(--glass-border)', text: 'var(--text-main)', solid: 'var(--primary-accent)' };
+const ELITE_CHIP = { bg: 'var(--award-tint)', border: 'var(--award-line)', text: 'var(--award-ink)', solid: 'var(--award)' };
+const titleChip = (category) => (category === 'Elite' ? ELITE_CHIP : TITLE_CHIP);
 
 const Profile = ({ user }) => {
     const [userData, setUserData] = useState(null);
@@ -345,16 +331,7 @@ const Profile = ({ user }) => {
     const initial = displayName.charAt(0).toUpperCase();
 
     // Gamification Logic
-    const getRankInfo = (hours) => {
-        if (hours < 5) return { title: 'Iron Novice', icon: <Medal color="#57534e" size={32} />, nextAt: 5, color: '#57534e' };
-        if (hours < 15) return { title: 'Silver Scholar', icon: <Medal color="#cbd5e1" size={32} />, nextAt: 15, color: '#cbd5e1' };
-        if (hours < 30) return { title: 'Gold Academic', icon: <Trophy color="#fbbf24" size={32} />, nextAt: 30, color: '#fbbf24' };
-        if (hours < 50) return { title: 'Platinum Prodigy', icon: <Star color="#2dd4bf" size={32} />, nextAt: 50, color: '#2dd4bf' };
-        if (hours < 100) return { title: 'Diamond Researcher', icon: <Star color="#38bdf8" size={32} />, nextAt: 100, color: '#38bdf8' };
-        if (hours < 150) return { title: 'Immortal Genius', icon: <Crown color="#e11d48" size={32} />, nextAt: 150, color: '#e11d48' };
-        if (hours < 250) return { title: 'Radiant Polymath', icon: <Crown color="#fef08a" size={32} />, nextAt: 250, color: '#fef08a' };
-        return { title: 'Transcendent Luminary', icon: <Crown color="#c084fc" size={32} />, nextAt: null, color: '#c084fc' };
-    };
+    const getRankInfo = getRank;
 
     const rank = getRankInfo(studyHours);
     const progressPercent = rank.nextAt ? (studyHours / rank.nextAt) * 100 : 100;
@@ -378,7 +355,7 @@ const Profile = ({ user }) => {
                                 background: 'linear-gradient(135deg, var(--primary-accent), var(--secondary-accent))',
                                 display: 'flex', justifyContent: 'center', alignItems: 'center',
                                 fontSize: '2.5rem', fontWeight: 'bold', color: 'white',
-                                boxShadow: userData?.equippedBorder ? 'none' : '0 8px 32px rgba(236, 72, 153, 0.4)',
+                                boxShadow: 'none',
                                 border: userData?.equippedBorder ? 'none' : 'none',
                                 position: 'relative',
                                 overflow: 'hidden',
@@ -417,7 +394,7 @@ const Profile = ({ user }) => {
                                     display: 'inline-block',
                                     padding: '0.25rem 0.75rem',
                                     background: 'var(--bg-main)',
-                                    border: '1px solid rgba(99, 102, 241, 0.2)',
+                                    border: '1px solid var(--glass-border)',
                                     borderRadius: '99px',
                                     color: 'var(--primary-accent)',
                                     fontWeight: '500'
@@ -433,10 +410,10 @@ const Profile = ({ user }) => {
                                     display: 'inline-block',
                                     marginTop: '0.4rem',
                                     padding: '0.2rem 0.7rem',
-                                    background: 'rgba(251, 191, 36, 0.15)',
-                                    border: '1px solid rgba(251, 191, 36, 0.5)',
+                                    background: 'var(--award-tint)',
+                                    border: '1px solid var(--award-line)',
                                     borderRadius: '99px',
-                                    color: '#fbbf24',
+                                    color: 'var(--award-ink)',
                                     fontWeight: '600',
                                     fontSize: '0.85rem',
                                     letterSpacing: '0.02em'
@@ -458,15 +435,15 @@ const Profile = ({ user }) => {
                         border: '1px solid var(--glass-border)'
                     }}>
                         <div style={{
-                            background: `radial-gradient(circle, ${rank.color}22, transparent)`,
+                            background: `${rank.fill}1f`,
                             padding: '0.5rem',
                             borderRadius: '50%'
                         }}>
-                            {rank.icon}
+                            <RankIcon rank={rank} size={32} />
                         </div>
                         <div>
                             <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem' }}>Current Rank</p>
-                            <h3 style={{ color: rank.color, fontSize: '1.25rem', margin: 0 }}>{rank.title}</h3>
+                            <h3 style={{ color: rank.ink, fontSize: '1.25rem', margin: 0 }}>{rank.title}</h3>
                         </div>
                     </div>
                 </div>
@@ -493,10 +470,9 @@ const Profile = ({ user }) => {
                             left: 0,
                             height: '100%',
                             width: `${progressPercent}%`,
-                            background: `linear-gradient(90deg, var(--primary-accent), ${rank.color})`,
+                            background: `linear-gradient(90deg, var(--primary-accent), ${rank.fill})`,
                             borderRadius: '99px',
-                            transition: 'width 1s cubic-bezier(0.4, 0, 0.2, 1)',
-                            boxShadow: `0 0 10px ${rank.color}88`
+                            transition: 'width 1s cubic-bezier(0.4, 0, 0.2, 1)'
                         }} />
                     </div>
                 </div>
@@ -595,10 +571,10 @@ const Profile = ({ user }) => {
                             onClick={() => handleEquipBorder(null)}
                             style={{
                                 width: '50px', height: '50px', borderRadius: '50%',
-                                background: 'rgba(255,255,255,0.1)',
+                                background: 'var(--bg-main)',
                                 display: 'flex', justifyContent: 'center', alignItems: 'center',
                                 cursor: 'pointer',
-                                border: !userData?.equippedBorder ? '2px solid white' : '2px solid transparent',
+                                border: !userData?.equippedBorder ? '2px solid var(--primary-accent)' : '2px solid var(--glass-border)',
                                 transition: 'all 0.2s'
                             }}>
                             <X size={20} color="var(--text-muted)" />
@@ -622,12 +598,12 @@ const Profile = ({ user }) => {
                                         transition: 'all 0.2s',
                                         transform: isEquipped ? 'scale(1.15)' : 'scale(1)',
                                         display: 'flex', justifyContent: 'center', alignItems: 'center',
-                                        opacity: isUnlocked ? 1 : 0.4,
+                                        opacity: isUnlocked ? 1 : 0.55,
                                         filter: isUnlocked ? 'none' : 'grayscale(50%)'
                                     }}
                                 >
-                                    {isEquipped && <Check size={20} color={border.color} style={{ zIndex: 10, textShadow: '0 0 5px black' }} />}
-                                    {!isUnlocked && <Lock size={16} color="white" style={{ zIndex: 10 }} />}
+                                    {isEquipped && <Check size={20} color="var(--primary-accent)" style={{ zIndex: 10 }} />}
+                                    {!isUnlocked && <Lock size={16} color="var(--text-main)" style={{ zIndex: 10 }} />}
                                 </div>
                             );
                         })}
@@ -639,7 +615,7 @@ const Profile = ({ user }) => {
             <div className="glass-card" style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <h3 style={{ display: 'flex', alignItems: 'center', gap: '10px', color: 'var(--text-main)', margin: 0 }}>
-                        <Star size={24} color="#fbbf24" /> Equippable Titles
+                        <Star size={24} color="var(--award)" /> Equippable Titles
                     </h3>
                     <button
                         onClick={() => setShowTitlesModal(true)}
@@ -651,7 +627,7 @@ const Profile = ({ user }) => {
                 </div>
                 <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', margin: 0 }}>
                     {userData?.equippedTitle
-                        ? <span>Equipped: <strong style={{ color: '#fbbf24' }}>✦ {userData.equippedTitle}</strong> — click again to unequip.</span>
+                        ? <span>Equipped: <strong style={{ color: 'var(--award-ink)' }}>✦ {userData.equippedTitle}</strong> — click again to unequip.</span>
                         : 'Choose a title to display under your name. Click any title to equip it.'}
                 </p>
                 {userData?.equippedTitle && (
@@ -671,7 +647,7 @@ const Profile = ({ user }) => {
                 )}
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
                     {ALL_TITLES.slice(0, 12).map(t => {
-                        const c = CATEGORY_COLORS[t.category];
+                        const c = titleChip(t.category);
                         const isUnlocked = studyHours >= t.unlockAt;
                         const isEquipped = userData?.equippedTitle === t.name;
                         return (
@@ -682,14 +658,14 @@ const Profile = ({ user }) => {
                                 style={{
                                     padding: '0.3rem 0.75rem',
                                     borderRadius: '99px',
-                                    background: isEquipped ? c.border : isUnlocked ? c.bg : 'rgba(255,255,255,0.03)',
-                                    border: `1px solid ${isUnlocked ? c.border : 'rgba(255,255,255,0.1)'}`,
-                                    color: isEquipped ? 'white' : isUnlocked ? c.text : 'rgba(255,255,255,0.25)',
+                                    background: isEquipped ? c.solid : isUnlocked ? c.bg : 'transparent',
+                                    border: isEquipped ? `1px solid ${c.solid}` : isUnlocked ? `1px solid ${c.border}` : '1px dashed var(--glass-border)',
+                                    color: isEquipped ? '#fff' : isUnlocked ? c.text : 'var(--text-muted)',
                                     fontSize: '0.8rem',
                                     fontWeight: isEquipped ? '700' : '500',
                                     cursor: isUnlocked ? 'pointer' : 'not-allowed',
                                     transition: 'all 0.15s',
-                                    boxShadow: isEquipped ? `0 0 8px ${c.border}` : 'none',
+                                    boxShadow: 'none',
                                     display: 'inline-flex', alignItems: 'center', gap: '4px'
                                 }}
                             >
@@ -702,7 +678,7 @@ const Profile = ({ user }) => {
                         onClick={() => setShowTitlesModal(true)}
                         style={{
                             padding: '0.3rem 0.75rem', borderRadius: '99px',
-                            background: 'var(--bg-main)', border: '1px dashed rgba(255,255,255,0.2)',
+                            background: 'var(--bg-main)', border: '1px dashed var(--glass-border)',
                             color: 'var(--text-muted)', fontSize: '0.8rem', cursor: 'pointer'
                         }}
                     >
@@ -863,7 +839,7 @@ const Profile = ({ user }) => {
                             {/* Header */}
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                 <h2 style={{ fontSize: '1.5rem', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                    <Star size={22} color="#fbbf24" /> All 100 Titles
+                                    <Star size={22} color="var(--award)" /> All 100 Titles
                                 </h2>
                                 <button onClick={() => setShowTitlesModal(false)} style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}>
                                     <X size={24} />
@@ -887,7 +863,7 @@ const Profile = ({ user }) => {
                                         onClick={() => setTitleCategory(cat)}
                                         style={{
                                             padding: '0.3rem 0.75rem', borderRadius: '99px', border: 'none',
-                                            background: titleCategory === cat ? 'var(--primary-accent)' : 'rgba(255,255,255,0.07)',
+                                            background: titleCategory === cat ? 'var(--primary-accent)' : 'var(--theme-hover)',
                                             color: titleCategory === cat ? 'white' : 'var(--text-muted)',
                                             cursor: 'pointer', fontSize: '0.8rem', fontWeight: '600',
                                             transition: 'all 0.15s'
@@ -899,7 +875,7 @@ const Profile = ({ user }) => {
                             {/* Titles Grid */}
                             <div style={{ overflowY: 'auto', display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 220px), 1fr))', gap: '0.75rem' }}>
                                 {filtered.map(t => {
-                                    const c = CATEGORY_COLORS[t.category];
+                                    const c = titleChip(t.category);
                                     const isUnlocked = studyHours >= t.unlockAt;
                                     const isEquipped = userData?.equippedTitle === t.name;
                                     return (
@@ -908,18 +884,18 @@ const Profile = ({ user }) => {
                                             style={{
                                                 padding: '0.85rem 1rem',
                                                 borderRadius: '12px',
-                                                background: isEquipped ? c.border : isUnlocked ? c.bg : 'var(--bg-main)',
-                                                border: `1px solid ${isEquipped ? c.text : isUnlocked ? c.border : 'rgba(255,255,255,0.08)'}`,
+                                                background: isUnlocked ? c.bg : 'var(--bg-main)',
+                                                border: isEquipped ? `2px solid ${c.solid}` : `1px solid ${isUnlocked ? c.border : 'var(--glass-border)'}`,
                                                 transition: 'all 0.15s',
-                                                boxShadow: isEquipped ? `0 0 12px ${c.border}` : 'none',
-                                                opacity: isUnlocked ? 1 : 0.45,
+                                                boxShadow: 'none',
+                                                opacity: isUnlocked ? 1 : 0.6,
                                                 display: 'flex', flexDirection: 'column', gap: '0.6rem'
                                             }}
                                         >
                                             {/* Title header row */}
                                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px' }}>
-                                                <span style={{ fontWeight: '700', color: isEquipped ? 'white' : isUnlocked ? c.text : 'rgba(255,255,255,0.3)', fontSize: '0.9rem', display: 'flex', alignItems: 'center', gap: '5px' }}>
-                                                    {!isUnlocked && <Lock size={12} color="rgba(255,255,255,0.3)" />}
+                                                <span style={{ fontWeight: '700', color: isUnlocked ? c.text : 'var(--text-muted)', fontSize: '0.9rem', display: 'flex', alignItems: 'center', gap: '5px' }}>
+                                                    {!isUnlocked && <Lock size={12} color="var(--text-muted)" />}
                                                     {isEquipped ? `✦ ${t.name}` : t.name}
                                                 </span>
                                                 <span style={{ fontSize: '0.7rem', padding: '0.1rem 0.4rem', borderRadius: '4px', background: 'var(--bg-main)', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
@@ -928,7 +904,7 @@ const Profile = ({ user }) => {
                                             </div>
 
                                             {/* Description */}
-                                            <p style={{ margin: 0, fontSize: '0.78rem', color: isEquipped ? 'rgba(255,255,255,0.85)' : 'var(--text-muted)', flex: 1 }}>
+                                            <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-muted)', flex: 1 }}>
                                                 {isUnlocked ? t.desc : `🔒 Reach ${t.unlockAt} study hours to unlock`}
                                             </p>
 
@@ -940,17 +916,17 @@ const Profile = ({ user }) => {
                                                     width: '100%',
                                                     padding: '0.35rem 0',
                                                     borderRadius: '8px',
-                                                    border: 'none',
+                                                    border: isEquipped ? `1px solid ${c.solid}` : '1px solid transparent',
                                                     fontSize: '0.78rem',
                                                     fontWeight: '700',
                                                     cursor: isUnlocked ? 'pointer' : 'not-allowed',
                                                     transition: 'all 0.15s',
                                                     background: isEquipped
-                                                        ? 'rgba(0,0,0,0.25)'
+                                                        ? 'var(--bg-primary)'
                                                         : isUnlocked
-                                                            ? c.text
+                                                            ? c.solid
                                                             : 'var(--bg-main)',
-                                                    color: isEquipped ? 'rgba(255,255,255,0.7)' : isUnlocked ? '#0f0f0f' : 'rgba(255,255,255,0.2)',
+                                                    color: isEquipped ? c.text : isUnlocked ? '#fff' : 'var(--text-muted)',
                                                     letterSpacing: '0.03em'
                                                 }}
                                             >

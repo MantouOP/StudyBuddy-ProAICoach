@@ -143,7 +143,7 @@ const StudyAnalysis = ({ user }) => {
                 </div>
                 <div className="glass-card" style={{ padding: '1.5rem', textAlign: 'center' }}>
                     <h3 style={{ color: 'var(--text-muted)', fontSize: '1rem', marginBottom: '0.5rem' }}>Average Daily Time</h3>
-                    <div style={{ fontSize: '2.5rem', fontWeight: 'bold', color: '#38bdf8' }}>
+                    <div style={{ fontSize: '2.5rem', fontWeight: 'bold', color: 'var(--primary-accent)' }}>
                         {formatTime(avgDailyMinutes)}
                     </div>
                 </div>
@@ -168,8 +168,8 @@ const StudyAnalysis = ({ user }) => {
                                     <XAxis dataKey="date" stroke="var(--text-muted)" fontSize={12} tickLine={false} axisLine={false} />
                                     <YAxis stroke="var(--text-muted)" fontSize={12} tickLine={false} axisLine={false} tickFormatter={formatTime} />
                                     <Tooltip
-                                        cursor={{ fill: 'rgba(255,255,255,0.05)' }}
-                                        contentStyle={{ backgroundColor: 'var(--surface-color)', border: '1px solid var(--border-color)', borderRadius: '8px' }}
+                                        cursor={{ fill: 'var(--theme-hover)' }}
+                                        contentStyle={{ backgroundColor: 'var(--bg-primary)', border: '1px solid var(--border-color)', borderRadius: '8px' }}
                                         formatter={(value) => formatTime(value)}
                                     />
                                     <Bar dataKey="minutes" fill="var(--primary-accent)" radius={[4, 4, 0, 0]} />
@@ -205,7 +205,7 @@ const StudyAnalysis = ({ user }) => {
                                         ))}
                                     </Pie>
                                     <Tooltip
-                                        contentStyle={{ backgroundColor: 'var(--surface-color)', border: '1px solid var(--border-color)', borderRadius: '8px' }}
+                                        contentStyle={{ backgroundColor: 'var(--bg-primary)', border: '1px solid var(--border-color)', borderRadius: '8px' }}
                                         formatter={(value) => formatTime(value)}
                                     />
                                     <Legend verticalAlign="bottom" height={36} wrapperStyle={{ fontSize: '12px', color: 'var(--text-main)' }} />

@@ -4,6 +4,8 @@ import { doc, getDoc } from 'firebase/firestore';
 import { db } from '../firebase';
 import { Mail, GraduationCap, BookOpen, Clock, Trophy, Medal, Star, Crown, Zap, Code, Terminal, Brain, ArrowLeft } from 'lucide-react';
 import { getBorderClass } from '../utils/borders';
+import { getRank } from '../utils/ranks';
+import RankIcon from '../components/RankIcon';
 
 const FriendProfile = () => {
     const { uid } = useParams();
@@ -61,16 +63,7 @@ const FriendProfile = () => {
     const initial = displayName.charAt(0).toUpperCase();
 
     // Gamification Logic
-    const getRankInfo = (hours) => {
-        if (hours < 5) return { title: 'Iron Novice', icon: <Medal color="#57534e" size={32} />, nextAt: 5, color: '#57534e' };
-        if (hours < 15) return { title: 'Silver Scholar', icon: <Medal color="#cbd5e1" size={32} />, nextAt: 15, color: '#cbd5e1' };
-        if (hours < 30) return { title: 'Gold Academic', icon: <Trophy color="#fbbf24" size={32} />, nextAt: 30, color: '#fbbf24' };
-        if (hours < 50) return { title: 'Platinum Prodigy', icon: <Star color="#2dd4bf" size={32} />, nextAt: 50, color: '#2dd4bf' };
-        if (hours < 100) return { title: 'Diamond Researcher', icon: <Star color="#38bdf8" size={32} />, nextAt: 100, color: '#38bdf8' };
-        if (hours < 150) return { title: 'Immortal Genius', icon: <Crown color="#e11d48" size={32} />, nextAt: 150, color: '#e11d48' };
-        if (hours < 250) return { title: 'Radiant Polymath', icon: <Crown color="#fef08a" size={32} />, nextAt: 250, color: '#fef08a' };
-        return { title: 'Transcendent Luminary', icon: <Crown color="#c084fc" size={32} />, nextAt: null, color: '#c084fc' };
-    };
+    const getRankInfo = getRank;
 
     const rank = getRankInfo(studyHours);
     const progressPercent = rank.nextAt ? (studyHours / rank.nextAt) * 100 : 100;
@@ -116,7 +109,7 @@ const FriendProfile = () => {
                                 background: 'linear-gradient(135deg, var(--primary-accent), var(--secondary-accent))',
                                 display: 'flex', justifyContent: 'center', alignItems: 'center',
                                 fontSize: '2.5rem', fontWeight: 'bold', color: 'white',
-                                boxShadow: friendData?.equippedBorder ? 'none' : '0 8px 32px rgba(236, 72, 153, 0.4)',
+                                boxShadow: 'none',
                                 border: 'none',
                                 overflow: 'hidden'
                             }}
@@ -134,7 +127,7 @@ const FriendProfile = () => {
                                     display: 'inline-block',
                                     padding: '0.25rem 0.75rem',
                                     background: 'var(--bg-main)',
-                                    border: '1px solid rgba(99, 102, 241, 0.2)',
+                                    border: '1px solid var(--glass-border)',
                                     borderRadius: '99px',
                                     color: 'var(--primary-accent)',
                                     fontSize: '0.875rem',
@@ -161,15 +154,15 @@ const FriendProfile = () => {
                         border: '1px solid var(--glass-border)'
                     }}>
                         <div style={{
-                            background: `radial-gradient(circle, ${rank.color}22, transparent)`,
+                            background: `${rank.fill}1f`,
                             padding: '0.5rem',
                             borderRadius: '50%'
                         }}>
-                            {rank.icon}
+                            <RankIcon rank={rank} size={32} />
                         </div>
                         <div>
                             <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem' }}>Current Rank</p>
-                            <h3 style={{ color: rank.color, fontSize: '1.25rem', margin: 0 }}>{rank.title}</h3>
+                            <h3 style={{ color: rank.ink, fontSize: '1.25rem', margin: 0 }}>{rank.title}</h3>
                         </div>
                     </div>
                 </div>
@@ -196,10 +189,9 @@ const FriendProfile = () => {
                             left: 0,
                             height: '100%',
                             width: `${progressPercent}%`,
-                            background: `linear-gradient(90deg, var(--primary-accent), ${rank.color})`,
+                            background: `linear-gradient(90deg, var(--primary-accent), ${rank.fill})`,
                             borderRadius: '99px',
-                            transition: 'width 1s cubic-bezier(0.4, 0, 0.2, 1)',
-                            boxShadow: `0 0 10px ${rank.color}88`
+                            transition: 'width 1s cubic-bezier(0.4, 0, 0.2, 1)'
                         }} />
                     </div>
                 </div>

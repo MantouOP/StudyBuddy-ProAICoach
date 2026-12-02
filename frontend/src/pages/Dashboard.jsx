@@ -8,17 +8,9 @@ import { Users, Search, Trophy, UserPlus, Check, X, Clock, UserMinus, Medal, Sta
 import DashboardGardenBanner from '../components/DashboardGardenBanner';
 import DashboardPetCard from '../components/DashboardPetCard';
 import { getBorderClass } from '../utils/borders';
+import { RANKS, RANK_BORDER_REWARDS, getRank, rankHoursLabel } from '../utils/ranks';
+import RankIcon from '../components/RankIcon';
 import './dashboard.css';
-
-const RANK_BORDER_REWARDS = [
-    { title: 'Silver Scholar', color: '#cbd5e1', unlockAt: 5 },
-    { title: 'Gold Academic', color: '#fbbf24', unlockAt: 15 },
-    { title: 'Platinum Prodigy', color: '#2dd4bf', unlockAt: 30 },
-    { title: 'Diamond Researcher', color: '#38bdf8', unlockAt: 50 },
-    { title: 'Immortal Genius', color: '#e11d48', unlockAt: 100 },
-    { title: 'Radiant Polymath', color: '#fef08a', unlockAt: 150 },
-    { title: 'Transcendent Luminary', color: '#c084fc', unlockAt: 250 }
-];
 
 const Dashboard = ({ user }) => {
     const navigate = useNavigate();
@@ -411,26 +403,17 @@ const Dashboard = ({ user }) => {
     };
 
     // Gamification Logic
-    const getRankInfo = (hours) => {
-        if (hours < 5) return { title: 'Iron Novice', icon: <Medal color="#57534e" size={28} />, color: '#57534e', nextAt: 5 };
-        if (hours < 15) return { title: 'Silver Scholar', icon: <Medal color="#cbd5e1" size={28} />, color: '#cbd5e1', nextAt: 15 };
-        if (hours < 30) return { title: 'Gold Academic', icon: <Trophy color="#fbbf24" size={28} />, color: '#fbbf24', nextAt: 30 };
-        if (hours < 50) return { title: 'Platinum Prodigy', icon: <Star color="#2dd4bf" size={28} />, color: '#2dd4bf', nextAt: 50 };
-        if (hours < 100) return { title: 'Diamond Researcher', icon: <Star color="#38bdf8" size={28} />, color: '#38bdf8', nextAt: 100 };
-        if (hours < 150) return { title: 'Immortal Genius', icon: <Crown color="#e11d48" size={28} />, color: '#e11d48', nextAt: 150 };
-        if (hours < 250) return { title: 'Radiant Polymath', icon: <Crown color="#fef08a" size={28} />, color: '#fef08a', nextAt: 250 };
-        return { title: 'Transcendent Luminary', icon: <Crown color="#c084fc" size={28} />, color: '#c084fc', nextAt: null };
-    };
+    const getRankInfo = getRank;
 
     const userRank = getRankInfo(parseFloat(studyHours));
     const userProgressPercent = userRank.nextAt ? (parseFloat(studyHours) / userRank.nextAt) * 100 : 100;
     const unreadMailCount = userData?.mailbox ? userData.mailbox.filter(m => !m.claimed).length : 0;
 
     const renderWeatherIcon = (code) => {
-        if (!code) return <Sunrise size={24} color="#fbbf24" />;
-        if (code === 0 || code === 1) return <Sun size={24} color="#fbbf24" />;
-        if (code >= 2 && code <= 4) return <Cloud size={24} color="#94a3b8" />;
-        return <CloudRain size={24} color="#60a5fa" />;
+        if (!code) return <Sunrise size={24} color="var(--award)" />;
+        if (code === 0 || code === 1) return <Sun size={24} color="var(--award)" />;
+        if (code >= 2 && code <= 4) return <Cloud size={24} color="#64748b" />;
+        return <CloudRain size={24} color="#0369a1" />;
     };
 
     return (
@@ -566,9 +549,9 @@ const Dashboard = ({ user }) => {
                                                         fontSize: '0.65rem',
                                                         padding: '2px 6px',
                                                         borderRadius: '4px',
-                                                        background: `${getRankInfo(parseFloat(searchResult.totalStudyHours || 0)).color}22`,
-                                                        color: 'var(--text-main)',
-                                                        border: `1px solid ${getRankInfo(parseFloat(searchResult.totalStudyHours || 0)).color}44`,
+                                                        background: `${getRankInfo(searchResult.totalStudyHours).fill}1f`,
+                                                        color: getRankInfo(searchResult.totalStudyHours).ink,
+                                                        border: `1px solid ${getRankInfo(searchResult.totalStudyHours).fill}55`,
                                                         whiteSpace: 'nowrap'
                                                     }}>
                                                         {getRankInfo(parseFloat(searchResult.totalStudyHours || 0)).title}
@@ -616,9 +599,9 @@ const Dashboard = ({ user }) => {
                                                         fontSize: '0.65rem',
                                                         padding: '2px 6px',
                                                         borderRadius: '4px',
-                                                        background: `${rank.color}22`,
-                                                        color: 'var(--text-main)',
-                                                        border: `1px solid ${rank.color}44`,
+                                                        background: `${rank.fill}1f`,
+                                                        color: rank.ink,
+                                                        border: `1px solid ${rank.fill}55`,
                                                         whiteSpace: 'nowrap'
                                                     }}>
                                                         {rank.title}
@@ -720,15 +703,15 @@ const Dashboard = ({ user }) => {
                             marginBottom: '1rem'
                         }}>
                             <div style={{
-                                background: `radial-gradient(circle, ${userRank.color}22, transparent)`,
+                                background: `${userRank.fill}1f`,
                                 padding: '0.5rem',
                                 borderRadius: '50%'
                             }}>
-                                {userRank.icon}
+                                <RankIcon rank={userRank} size={28} />
                             </div>
                             <div>
                                 <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem' }}>Current Status</p>
-                                <h3 style={{ color: 'var(--text-main)', fontSize: '1.25rem', margin: 0 }}>{userRank.title}</h3>
+                                <h3 style={{ color: userRank.ink, fontSize: '1.25rem', margin: 0 }}>{userRank.title}</h3>
                             </div>
                         </div>
 
@@ -753,10 +736,9 @@ const Dashboard = ({ user }) => {
                                     left: 0,
                                     height: '100%',
                                     width: `${userProgressPercent}%`,
-                                    background: `linear-gradient(90deg, var(--primary-accent), ${userRank.color})`,
+                                    background: `linear-gradient(90deg, var(--primary-accent), ${userRank.fill})`,
                                     borderRadius: '99px',
-                                    transition: 'width 1s cubic-bezier(0.4, 0, 0.2, 1)',
-                                    boxShadow: `0 0 10px ${userRank.color}88`
+                                    transition: 'width 1s cubic-bezier(0.4, 0, 0.2, 1)'
                                 }} />
                             </div>
                         </div>
@@ -807,7 +789,7 @@ const Dashboard = ({ user }) => {
                                     position: 'absolute',
                                     top: 0, left: 0, height: '100%',
                                     width: `${userProgressPercent}%`,
-                                    background: `linear-gradient(90deg, var(--primary-accent), ${userRank.color})`,
+                                    background: `linear-gradient(90deg, var(--primary-accent), ${userRank.fill})`,
                                     borderRadius: '99px'
                                 }} />
                             </div>
@@ -819,35 +801,24 @@ const Dashboard = ({ user }) => {
                         </div>
 
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', maxHeight: '40vh', overflowY: 'auto', paddingRight: '0.5rem' }}>
-                            {[
-                                { title: 'Transcendent Luminary', icon: <Crown color="#c084fc" size={24} />, color: '#c084fc', req: '250+ hrs' },
-                                { title: 'Radiant Polymath', icon: <Crown color="#fef08a" size={24} />, color: '#fef08a', req: '150 - 249 hrs' },
-                                { title: 'Immortal Genius', icon: <Crown color="#e11d48" size={24} />, color: '#e11d48', req: '100 - 149 hrs' },
-                                { title: 'Diamond Researcher', icon: <Star color="#38bdf8" size={24} />, color: '#38bdf8', req: '50 - 99 hrs' },
-                                { title: 'Platinum Prodigy', icon: <Star color="#2dd4bf" size={24} />, color: '#2dd4bf', req: '30 - 49 hrs' },
-                                { title: 'Gold Academic', icon: <Trophy color="#fbbf24" size={24} />, color: '#fbbf24', req: '15 - 29 hrs' },
-                                { title: 'Silver Scholar', icon: <Medal color="#cbd5e1" size={24} />, color: '#cbd5e1', req: '5 - 14 hrs' },
-                                { title: 'Iron Novice', icon: <Medal color="#57534e" size={24} />, color: '#57534e', req: '0 - 4 hrs' }
-                            ].map((tier, idx) => (
-                                <div key={idx} style={{
+                            {[...RANKS].reverse().map((tier) => (
+                                <div key={tier.title} style={{
                                     display: 'flex', alignItems: 'center', justifyContent: 'space-between',
                                     padding: '1rem', background: 'var(--bg-main)', borderRadius: '12px',
-                                    border: `1px solid ${tier.color}44`
+                                    border: `1px solid ${tier.fill}55`
                                 }}>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                                        {/* Border Preview Avatar */}
-                                        <div style={{
+                                        {/* Preview of the avatar border this rank unlocks */}
+                                        <div className={getBorderClass(tier.color)} style={{
                                             width: '40px', height: '40px', borderRadius: '50%',
-                                            background: 'var(--bg-secondary)', display: 'flex',
-                                            justifyContent: 'center', alignItems: 'center',
-                                            border: `2px solid ${tier.color}`,
-                                            boxShadow: `0 0 10px ${tier.color}`
+                                            background: 'var(--bg-primary)', display: 'flex',
+                                            justifyContent: 'center', alignItems: 'center', flexShrink: 0
                                         }}>
-                                            {tier.icon}
+                                            <RankIcon rank={tier} size={18} />
                                         </div>
-                                        <h4 style={{ color: 'var(--text-main)', margin: 0, fontSize: '1.1rem' }}>{tier.title}</h4>
+                                        <h4 style={{ color: tier.ink, margin: 0, fontSize: '1.1rem' }}>{tier.title}</h4>
                                     </div>
-                                    <span style={{ color: 'var(--text-muted)', fontSize: '0.9rem', fontWeight: 'bold' }}>{tier.req}</span>
+                                    <span style={{ color: 'var(--text-muted)', fontSize: '0.9rem', fontWeight: 'bold' }}>{rankHoursLabel(tier)}</span>
                                 </div>
                             ))}
                         </div>

@@ -16,6 +16,11 @@
   --success: #226b4d;
   --danger: #a8312d;
   --warning: #906117;
+  /* Gold for awards: equipped titles, crew leaders, the top leaderboard spot. */
+  --award: #a16207;
+  --award-ink: #854d0e;
+  --award-tint: #fdf3d4;
+  --award-line: #e8cf8a;
   isolation: isolate;
   background: var(--bg-secondary);
   color: var(--text-main);
@@ -162,7 +167,6 @@
   box-shadow: none;
   border-color: var(--glass-border);
 }
-.study-workspace .text-gradient { background: none; color: var(--text-main); -webkit-text-fill-color: currentColor; }
 .study-workspace .btn-primary { background: var(--theme-button); color: #fff; border-radius: 8px; }
 .study-workspace .btn-primary:hover:enabled { filter: brightness(.91); box-shadow: none; transform: none; }
 .study-workspace .btn-primary::before { content: none; }

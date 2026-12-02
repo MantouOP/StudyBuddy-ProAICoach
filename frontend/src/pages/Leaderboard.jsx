@@ -5,6 +5,7 @@ import { db } from '../firebase';
 import { Trophy, Medal, Crown, Star, UserPlus, Search, ShieldCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { getBorderClass } from '../utils/borders';
+import { getRank } from '../utils/ranks';
 
 const AVATAR_API = "https://api.dicebear.com/9.x/bottts/svg?seed=";
 
@@ -101,20 +102,9 @@ const Leaderboard = ({ user }) => {
         }
     };
 
-    const getRankInfo = (hours) => {
-        if (hours < 5) return { title: 'Iron Novice', color: '#57534e' };
-        if (hours < 15) return { title: 'Silver Scholar', color: '#cbd5e1' };
-        if (hours < 30) return { title: 'Gold Academic', color: '#fbbf24' };
-        if (hours < 50) return { title: 'Platinum Prodigy', color: '#2dd4bf' };
-        if (hours < 100) return { title: 'Diamond Researcher', color: '#38bdf8' };
-        if (hours < 150) return { title: 'Immortal Genius', color: '#e11d48' };
-        if (hours < 250) return { title: 'Radiant Polymath', color: '#fef08a' };
-        return { title: 'Transcendent Luminary', color: '#c084fc' };
-    };
-
     const getRankIcon = (index) => {
-        if (index === 0) return <Crown size={28} color="#fbbf24" style={{ filter: 'drop-shadow(0 0 8px rgba(251,191,36,0.5))' }} />;
-        if (index === 1) return <Medal size={24} color="#94a3b8" />;
+        if (index === 0) return <Crown size={28} color="var(--award)" />;
+        if (index === 1) return <Medal size={24} color="#64748b" />;
         if (index === 2) return <Medal size={24} color="#b45309" />;
         return <span style={{ fontSize: '1.2rem', fontWeight: 'bold', color: 'var(--text-muted)', width: '24px', textAlign: 'center' }}>{index + 1}</span>;
     };
@@ -133,7 +123,7 @@ const Leaderboard = ({ user }) => {
             <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: '1rem' }}>
                 <div>
                     <h1 className="text-gradient" style={{ fontSize: '2.5rem', marginBottom: '0.5rem', display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        <Trophy size={36} color="#fbbf24" /> Global Social Leaderboard
+                        <Trophy size={36} color="var(--award)" /> Global Social Leaderboard
                     </h1>
                     <p style={{ color: 'var(--text-muted)' }}>Compete with friends and top students globally.</p>
                 </div>
@@ -166,7 +156,7 @@ const Leaderboard = ({ user }) => {
                             <div key={resultuser.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--bg-main)', padding: '1rem', borderRadius: '12px' }}>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
                                     <div className={resultuser.equippedBorder ? getBorderClass(resultuser.equippedBorder) : ''} style={{ width: '40px', height: '40px', borderRadius: '50%', border: 'none', boxShadow: 'none', overflow: 'hidden', flexShrink: 0 }}>
-                                        <img src={resultuser.photoURL || `${AVATAR_API}${resultuser.username}`} alt="Avatar" style={{ width: '100%', height: '100%', background: 'rgba(255,255,255,0.1)', objectFit: 'cover' }} />
+                                        <img src={resultuser.photoURL || `${AVATAR_API}${resultuser.username}`} alt="Avatar" style={{ width: '100%', height: '100%', background: 'var(--theme-hover)', objectFit: 'cover' }} />
                                     </div>
                                     <div>
                                         <div style={{ fontWeight: '500' }}>{resultuser.username}</div>
@@ -208,7 +198,7 @@ const Leaderboard = ({ user }) => {
                         {topUsers.map((topUser, index) => {
                             const isMe = topUser.id === user.uid;
                             const isFriend = friendsList.includes(topUser.id);
-                            const rank = getRankInfo(topUser.totalStudyHours || 0);
+                            const rank = getRank(topUser.totalStudyHours);
 
                             return (
                                 <div key={topUser.id} style={{
@@ -216,7 +206,7 @@ const Leaderboard = ({ user }) => {
                                     alignItems: 'center',
                                     padding: '1rem',
                                     borderRadius: '12px',
-                                    background: isMe ? 'rgba(99, 102, 241, 0.15)' : 'rgba(255,255,255,0.03)',
+                                    background: isMe ? 'var(--theme-hover)' : 'transparent',
                                     border: isMe ? '1px solid var(--primary-accent)' : '1px solid transparent',
                                     transition: 'background 0.2s',
                                 }}>
@@ -227,7 +217,7 @@ const Leaderboard = ({ user }) => {
 
                                     <div style={{ flex: 1, display: 'flex', alignItems: 'center', gap: '1rem' }}>
                                         <div className={topUser.equippedBorder ? getBorderClass(topUser.equippedBorder) : ''} style={{ width: '48px', height: '48px', borderRadius: '50%', border: 'none', boxShadow: 'none', overflow: 'hidden', flexShrink: 0 }}>
-                                            <img src={topUser.photoURL || `${AVATAR_API}${topUser.username || 'default'}`} alt="Avatar" style={{ width: '100%', height: '100%', background: 'rgba(255,255,255,0.1)', objectFit: 'cover' }} />
+                                            <img src={topUser.photoURL || `${AVATAR_API}${topUser.username || 'default'}`} alt="Avatar" style={{ width: '100%', height: '100%', background: 'var(--theme-hover)', objectFit: 'cover' }} />
                                         </div>
 
                                         <div>
@@ -240,7 +230,7 @@ const Leaderboard = ({ user }) => {
                                                     <span style={{ background: 'rgba(52, 211, 153, 0.2)', color: 'var(--success)', padding: '2px 8px', borderRadius: '12px', fontSize: '0.7rem', fontWeight: 'bold' }}>FRIEND</span>
                                                 )}
                                             </div>
-                                            <div style={{ fontSize: '0.85rem', color: rank.color, fontWeight: '500' }}>{rank.title}</div>
+                                            <div style={{ fontSize: '0.85rem', color: rank.ink, fontWeight: '500' }}>{rank.title}</div>
                                         </div>
                                     </div>
 

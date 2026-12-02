@@ -213,7 +213,7 @@ const StudyPlan = ({ user }) => {
                             <input type="text" className="input-field" value={subject} onChange={e => setSubject(e.target.value)} placeholder="e.g. Organic Chemistry" required />
                         </div>
                         <div>
-                            <label style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>Description <span style={{ color: 'rgba(255,255,255,0.3)', fontStyle: 'italic' }}>(optional)</span></label>
+                            <label style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>Description <span style={{ color: 'var(--text-muted)', fontStyle: 'italic' }}>(optional)</span></label>
                             <textarea
                                 className="input-field"
                                 value={description}
@@ -290,7 +290,7 @@ const StudyPlan = ({ user }) => {
                                     <div key={idx} style={{ background: 'var(--bg-main)', border: '1px solid var(--glass-border)', borderRadius: '12px', padding: '1rem' }}>
                                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
                                             <h4 style={{ color: 'var(--text-main)' }}>{daySchema.day}</h4>
-                                            <span style={{ fontSize: '0.8rem', background: 'rgba(99, 102, 241, 0.2)', color: 'var(--primary-accent)', padding: '0.2rem 0.6rem', borderRadius: '20px' }}>
+                                            <span style={{ fontSize: '0.8rem', background: 'var(--theme-hover)', color: 'var(--primary-accent)', padding: '0.2rem 0.6rem', borderRadius: '20px' }}>
                                                 {daySchema.duration}
                                             </span>
                                         </div>
