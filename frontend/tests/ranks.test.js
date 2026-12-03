@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { ALL_RANK_BORDERS, RANKS, RANK_BORDER_REWARDS, getRank, rankHoursLabel } from '../src/utils/ranks.js';
+import { ALL_RANK_BORDERS, RANKS, RANK_BORDER_REWARDS, getRank, rankHoursLabel, rankInk } from '../src/utils/ranks.js';
 
 const luminance = (hex) => {
     const [r, g, b] = [1, 3, 5].map((i) => {
@@ -56,4 +56,17 @@ test('hour ranges read like the old rank guide', () => {
     assert.equal(rankHoursLabel(RANKS[0]), '0 - 4 hrs');
     assert.equal(rankHoursLabel(RANKS[6]), '150 - 249 hrs');
     assert.equal(rankHoursLabel(RANKS[7]), '250+ hrs');
+});
+
+test('rank text is readable on every dark workspace background', () => {
+    // Darkest pages and lightest hover colours across the five dark palettes in workspace.css.
+    const darkGrounds = ['#0d141a', '#17120b', '#191013', '#32232a', '#30271b', '#282235'];
+    for (const rank of RANKS) {
+        for (const ground of darkGrounds) assert.ok(contrast(rank.inkDark, ground) >= 4.5, `${rank.title} on ${ground}`);
+    }
+});
+
+test('rank text colour switches with the light or dark workspace', () => {
+    assert.equal(rankInk(RANKS[4]), 'light-dark(#075985, #7dd3fc)');
+    assert.equal(rankInk(getRank(0)), 'light-dark(#57534e, #d6d3d1)');
 });

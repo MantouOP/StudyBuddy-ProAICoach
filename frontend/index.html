@@ -4,11 +4,18 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/studybuddy-mark.svg" sizes="any" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <style>html { background: var(--theme-page, #f4f7ef); }</style>
+    <style>
+      html { background: var(--theme-page, #f4f7ef); }
+      html[data-study-mode="dark"] { background: var(--theme-page, #111815); color-scheme: dark; }
+    </style>
     <script>
       try {
+        const root = document.documentElement;
         const theme = localStorage.getItem('studybuddy:startup-theme');
-        if (theme) document.documentElement.dataset.studyTheme = theme;
+        if (theme) root.dataset.studyTheme = theme;
+        const mode = localStorage.getItem('studybuddy:startup-mode');
+        const dark = mode === 'dark' || (mode === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+        if (mode) root.dataset.studyMode = dark ? 'dark' : 'light';
       } catch {}
     </script>
     <title>StudyBuddy - Pro AI Coach</title>

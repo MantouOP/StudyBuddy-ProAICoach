@@ -5,7 +5,7 @@ import { db } from '../firebase';
 import { Trophy, Medal, Crown, Star, UserPlus, Search, ShieldCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { getBorderClass } from '../utils/borders';
-import { getRank } from '../utils/ranks';
+import { getRank, rankInk } from '../utils/ranks';
 
 const AVATAR_API = "https://api.dicebear.com/9.x/bottts/svg?seed=";
 
@@ -104,8 +104,8 @@ const Leaderboard = ({ user }) => {
 
     const getRankIcon = (index) => {
         if (index === 0) return <Crown size={28} color="var(--award)" />;
-        if (index === 1) return <Medal size={24} color="#64748b" />;
-        if (index === 2) return <Medal size={24} color="#b45309" />;
+        if (index === 1) return <Medal size={24} style={{ color: 'light-dark(#64748b, #b4bfcc)' }} />;
+        if (index === 2) return <Medal size={24} style={{ color: 'light-dark(#b45309, #e5a46a)' }} />;
         return <span style={{ fontSize: '1.2rem', fontWeight: 'bold', color: 'var(--text-muted)', width: '24px', textAlign: 'center' }}>{index + 1}</span>;
     };
 
@@ -230,7 +230,7 @@ const Leaderboard = ({ user }) => {
                                                     <span style={{ background: 'rgba(52, 211, 153, 0.2)', color: 'var(--success)', padding: '2px 8px', borderRadius: '12px', fontSize: '0.7rem', fontWeight: 'bold' }}>FRIEND</span>
                                                 )}
                                             </div>
-                                            <div style={{ fontSize: '0.85rem', color: rank.ink, fontWeight: '500' }}>{rank.title}</div>
+                                            <div style={{ fontSize: '0.85rem', color: rankInk(rank), fontWeight: '500' }}>{rank.title}</div>
                                         </div>
                                     </div>
 

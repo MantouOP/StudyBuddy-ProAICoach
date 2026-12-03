@@ -1069,7 +1069,7 @@ const Pomodoro = ({ user }) => {
                                         width: '34px', height: '34px', borderRadius: '50%',
                                         background: 'linear-gradient(135deg, var(--primary-accent), var(--secondary-accent))',
                                         display: 'flex', alignItems: 'center', justifyContent: 'center',
-                                        overflow: 'hidden', flexShrink: 0, color: 'white', fontWeight: 700
+                                        overflow: 'hidden', flexShrink: 0, color: 'var(--on-accent)', fontWeight: 700
                                     }}>
                                         {member.photoURL ? (
                                             <img src={member.photoURL} alt={member.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />

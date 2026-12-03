@@ -192,7 +192,7 @@ const CrewDetail = ({ user }) => {
                             >
 
                                 <div style={{ marginRight: '1rem', display: 'flex', justifyContent: 'center', width: '30px' }}>
-                                    {index === 0 ? <div style={{ width: '28px', height: '28px', background: 'var(--award)', borderRadius: '50%', color: '#fff', display: 'flex', justifyContent: 'center', alignItems: 'center', fontWeight: 'bold', fontSize: '0.9rem', boxShadow: '0 0 10px rgba(251,191,36,0.5)' }}>1</div> :
+                                    {index === 0 ? <div style={{ width: '28px', height: '28px', background: 'var(--award)', borderRadius: '50%', color: 'var(--on-accent)', display: 'flex', justifyContent: 'center', alignItems: 'center', fontWeight: 'bold', fontSize: '0.9rem', boxShadow: '0 0 10px rgba(251,191,36,0.5)' }}>1</div> :
                                         index === 1 ? <div style={{ width: '28px', height: '28px', background: '#64748b', borderRadius: '50%', color: 'white', display: 'flex', justifyContent: 'center', alignItems: 'center', fontWeight: 'bold', fontSize: '0.9rem' }}>2</div> :
                                             index === 2 ? <div style={{ width: '28px', height: '28px', background: '#b45309', borderRadius: '50%', color: 'white', display: 'flex', justifyContent: 'center', alignItems: 'center', fontWeight: 'bold', fontSize: '0.9rem' }}>3</div> :
                                                 <div style={{ width: '28px', height: '28px', color: 'var(--text-muted)', display: 'flex', justifyContent: 'center', alignItems: 'center', fontWeight: 'bold', fontSize: '1rem' }}>{index + 1}</div>}

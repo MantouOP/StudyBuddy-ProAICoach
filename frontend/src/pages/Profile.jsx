@@ -5,7 +5,7 @@ import { db } from '../firebase';
 import { updateProfile } from 'firebase/auth';
 import { Mail, GraduationCap, BookOpen, Clock, Activity, Edit2, Check, Trophy, Medal, Star, Crown, Zap, Code, Terminal, Brain, Camera, Lock, X } from 'lucide-react';
 import { getBorderClass } from '../utils/borders';
-import { ALL_RANK_BORDERS as ALL_BORDERS, getRank } from '../utils/ranks';
+import { ALL_RANK_BORDERS as ALL_BORDERS, getRank, rankInk } from '../utils/ranks';
 import RankIcon from '../components/RankIcon';
 
 const AVATAR_API = "https://api.dicebear.com/9.x/bottts/svg?seed=";
@@ -354,7 +354,7 @@ const Profile = ({ user }) => {
                                 width: '80px', height: '80px', borderRadius: '50%',
                                 background: 'linear-gradient(135deg, var(--primary-accent), var(--secondary-accent))',
                                 display: 'flex', justifyContent: 'center', alignItems: 'center',
-                                fontSize: '2.5rem', fontWeight: 'bold', color: 'white',
+                                fontSize: '2.5rem', fontWeight: 'bold', color: 'var(--on-accent)',
                                 boxShadow: 'none',
                                 border: userData?.equippedBorder ? 'none' : 'none',
                                 position: 'relative',
@@ -443,7 +443,7 @@ const Profile = ({ user }) => {
                         </div>
                         <div>
                             <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem' }}>Current Rank</p>
-                            <h3 style={{ color: rank.ink, fontSize: '1.25rem', margin: 0 }}>{rank.title}</h3>
+                            <h3 style={{ color: rankInk(rank), fontSize: '1.25rem', margin: 0 }}>{rank.title}</h3>
                         </div>
                     </div>
                 </div>
@@ -660,7 +660,7 @@ const Profile = ({ user }) => {
                                     borderRadius: '99px',
                                     background: isEquipped ? c.solid : isUnlocked ? c.bg : 'transparent',
                                     border: isEquipped ? `1px solid ${c.solid}` : isUnlocked ? `1px solid ${c.border}` : '1px dashed var(--glass-border)',
-                                    color: isEquipped ? '#fff' : isUnlocked ? c.text : 'var(--text-muted)',
+                                    color: isEquipped ? 'var(--on-accent)' : isUnlocked ? c.text : 'var(--text-muted)',
                                     fontSize: '0.8rem',
                                     fontWeight: isEquipped ? '700' : '500',
                                     cursor: isUnlocked ? 'pointer' : 'not-allowed',
@@ -864,7 +864,7 @@ const Profile = ({ user }) => {
                                         style={{
                                             padding: '0.3rem 0.75rem', borderRadius: '99px', border: 'none',
                                             background: titleCategory === cat ? 'var(--primary-accent)' : 'var(--theme-hover)',
-                                            color: titleCategory === cat ? 'white' : 'var(--text-muted)',
+                                            color: titleCategory === cat ? 'var(--on-accent)' : 'var(--text-muted)',
                                             cursor: 'pointer', fontSize: '0.8rem', fontWeight: '600',
                                             transition: 'all 0.15s'
                                         }}
@@ -926,7 +926,7 @@ const Profile = ({ user }) => {
                                                         : isUnlocked
                                                             ? c.solid
                                                             : 'var(--bg-main)',
-                                                    color: isEquipped ? c.text : isUnlocked ? '#fff' : 'var(--text-muted)',
+                                                    color: isEquipped ? c.text : isUnlocked ? 'var(--on-accent)' : 'var(--text-muted)',
                                                     letterSpacing: '0.03em'
                                                 }}
                                             >

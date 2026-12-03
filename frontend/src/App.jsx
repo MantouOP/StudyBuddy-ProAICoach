@@ -20,14 +20,17 @@ import { auth, db } from './firebase';
 import { onAuthStateChanged, getRedirectResult } from 'firebase/auth';
 import { doc, updateDoc } from 'firebase/firestore';
 import { ensureSocialProfile } from './utils/socialSignIn';
-import { syncStartupTheme } from './utils/workspaceTheme';
+import { syncStartupMode, syncStartupTheme } from './utils/workspaceTheme';
 
 function App() {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useLayoutEffect(() => {
-    if (!loading && !user) syncStartupTheme(null);
+    if (!loading && !user) {
+      syncStartupTheme(null);
+      syncStartupMode(null);
+    }
   }, [loading, user]);
 
   useEffect(() => {

@@ -8,7 +8,7 @@ import { Users, Search, Trophy, UserPlus, Check, X, Clock, UserMinus, Medal, Sta
 import DashboardGardenBanner from '../components/DashboardGardenBanner';
 import DashboardPetCard from '../components/DashboardPetCard';
 import { getBorderClass } from '../utils/borders';
-import { RANKS, RANK_BORDER_REWARDS, getRank, rankHoursLabel } from '../utils/ranks';
+import { RANKS, RANK_BORDER_REWARDS, getRank, rankHoursLabel, rankInk } from '../utils/ranks';
 import RankIcon from '../components/RankIcon';
 import './dashboard.css';
 
@@ -412,8 +412,8 @@ const Dashboard = ({ user }) => {
     const renderWeatherIcon = (code) => {
         if (!code) return <Sunrise size={24} color="var(--award)" />;
         if (code === 0 || code === 1) return <Sun size={24} color="var(--award)" />;
-        if (code >= 2 && code <= 4) return <Cloud size={24} color="#64748b" />;
-        return <CloudRain size={24} color="#0369a1" />;
+        if (code >= 2 && code <= 4) return <Cloud size={24} style={{ color: 'light-dark(#64748b, #b4bfcc)' }} />;
+        return <CloudRain size={24} style={{ color: 'light-dark(#0369a1, #7dd3fc)' }} />;
     };
 
     return (
@@ -479,7 +479,7 @@ const Dashboard = ({ user }) => {
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '1rem' }}>
                                     <Clock size={20} color="var(--primary-accent)" />
                                     <h3 className="text-gradient" style={{ fontSize: '1.25rem' }}>Friend Requests</h3>
-                                    <span style={{ background: 'var(--primary-accent)', color: 'white', borderRadius: '50%', width: '24px', height: '24px', display: 'flex', justifyContent: 'center', alignItems: 'center', fontSize: '0.8rem', fontWeight: 'bold' }}>
+                                    <span style={{ background: 'var(--primary-accent)', color: 'var(--on-accent)', borderRadius: '50%', width: '24px', height: '24px', display: 'flex', justifyContent: 'center', alignItems: 'center', fontSize: '0.8rem', fontWeight: 'bold' }}>
                                         {pendingRequests.length}
                                     </span>
                                 </div>
@@ -488,7 +488,7 @@ const Dashboard = ({ user }) => {
                                     {pendingRequests.map(req => (
                                         <div key={req.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1rem', background: 'var(--bg-main)', borderRadius: '12px', border: '1px solid var(--primary-glow)' }}>
                                             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                                                <div style={{ width: '40px', height: '40px', borderRadius: '50%', background: 'linear-gradient(135deg, var(--primary-accent), var(--secondary-accent))', display: 'flex', justifyContent: 'center', alignItems: 'center', color: 'white', fontWeight: 'bold', overflow: 'hidden' }}>
+                                                <div style={{ width: '40px', height: '40px', borderRadius: '50%', background: 'linear-gradient(135deg, var(--primary-accent), var(--secondary-accent))', display: 'flex', justifyContent: 'center', alignItems: 'center', color: 'var(--on-accent)', fontWeight: 'bold', overflow: 'hidden' }}>
                                                     {req.senderPhoto ? <img src={req.senderPhoto} alt="avatar" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : req.senderName?.charAt(0).toUpperCase()}
                                                 </div>
                                                 <div>
@@ -537,7 +537,7 @@ const Dashboard = ({ user }) => {
                                 ) : (
                                     <>
                                         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                                            <div className={searchResult.equippedBorder ? getBorderClass(searchResult.equippedBorder) : ''} style={{ width: '40px', height: '40px', borderRadius: '50%', background: 'linear-gradient(135deg, var(--primary-accent), var(--secondary-accent))', display: 'flex', justifyContent: 'center', alignItems: 'center', color: 'white', fontWeight: 'bold', overflow: 'hidden', border: 'none', boxShadow: 'none' }}>
+                                            <div className={searchResult.equippedBorder ? getBorderClass(searchResult.equippedBorder) : ''} style={{ width: '40px', height: '40px', borderRadius: '50%', background: 'linear-gradient(135deg, var(--primary-accent), var(--secondary-accent))', display: 'flex', justifyContent: 'center', alignItems: 'center', color: 'var(--on-accent)', fontWeight: 'bold', overflow: 'hidden', border: 'none', boxShadow: 'none' }}>
                                                 {searchResult.photoURL ? <img src={searchResult.photoURL} alt="avatar" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : (searchResult.username || searchResult.email)?.toString().charAt(0).toUpperCase()}
                                             </div>
                                             <div>
@@ -550,7 +550,7 @@ const Dashboard = ({ user }) => {
                                                         padding: '2px 6px',
                                                         borderRadius: '4px',
                                                         background: `${getRankInfo(searchResult.totalStudyHours).fill}1f`,
-                                                        color: getRankInfo(searchResult.totalStudyHours).ink,
+                                                        color: rankInk(getRankInfo(searchResult.totalStudyHours)),
                                                         border: `1px solid ${getRankInfo(searchResult.totalStudyHours).fill}55`,
                                                         whiteSpace: 'nowrap'
                                                     }}>
@@ -583,7 +583,7 @@ const Dashboard = ({ user }) => {
                                             style={{ display: 'flex', alignItems: 'center', gap: '12px', cursor: 'pointer' }}
                                         >
                                             <div style={{ position: 'relative' }}>
-                                                <div className={friend.equippedBorder ? getBorderClass(friend.equippedBorder) : ''} style={{ width: '40px', height: '40px', borderRadius: '50%', background: 'linear-gradient(135deg, var(--primary-accent), var(--secondary-accent))', display: 'flex', justifyContent: 'center', alignItems: 'center', color: 'white', fontWeight: 'bold', overflow: 'hidden', border: 'none', boxShadow: 'none' }}>
+                                                <div className={friend.equippedBorder ? getBorderClass(friend.equippedBorder) : ''} style={{ width: '40px', height: '40px', borderRadius: '50%', background: 'linear-gradient(135deg, var(--primary-accent), var(--secondary-accent))', display: 'flex', justifyContent: 'center', alignItems: 'center', color: 'var(--on-accent)', fontWeight: 'bold', overflow: 'hidden', border: 'none', boxShadow: 'none' }}>
                                                     {friend.photoURL ? <img src={friend.photoURL} alt="avatar" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : (friend.username || friend.email)?.toString().charAt(0).toUpperCase()}
                                                 </div>
                                                 {statusInfo.isOnline && (
@@ -600,7 +600,7 @@ const Dashboard = ({ user }) => {
                                                         padding: '2px 6px',
                                                         borderRadius: '4px',
                                                         background: `${rank.fill}1f`,
-                                                        color: rank.ink,
+                                                        color: rankInk(rank),
                                                         border: `1px solid ${rank.fill}55`,
                                                         whiteSpace: 'nowrap'
                                                     }}>
@@ -711,7 +711,7 @@ const Dashboard = ({ user }) => {
                             </div>
                             <div>
                                 <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem' }}>Current Status</p>
-                                <h3 style={{ color: userRank.ink, fontSize: '1.25rem', margin: 0 }}>{userRank.title}</h3>
+                                <h3 style={{ color: rankInk(userRank), fontSize: '1.25rem', margin: 0 }}>{userRank.title}</h3>
                             </div>
                         </div>
 
@@ -816,7 +816,7 @@ const Dashboard = ({ user }) => {
                                         }}>
                                             <RankIcon rank={tier} size={18} />
                                         </div>
-                                        <h4 style={{ color: tier.ink, margin: 0, fontSize: '1.1rem' }}>{tier.title}</h4>
+                                        <h4 style={{ color: rankInk(tier), margin: 0, fontSize: '1.1rem' }}>{tier.title}</h4>
                                     </div>
                                     <span style={{ color: 'var(--text-muted)', fontSize: '0.9rem', fontWeight: 'bold' }}>{rankHoursLabel(tier)}</span>
                                 </div>

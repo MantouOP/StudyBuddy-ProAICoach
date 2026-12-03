@@ -4,7 +4,7 @@ import { doc, getDoc } from 'firebase/firestore';
 import { db } from '../firebase';
 import { Mail, GraduationCap, BookOpen, Clock, Trophy, Medal, Star, Crown, Zap, Code, Terminal, Brain, ArrowLeft } from 'lucide-react';
 import { getBorderClass } from '../utils/borders';
-import { getRank } from '../utils/ranks';
+import { getRank, rankInk } from '../utils/ranks';
 import RankIcon from '../components/RankIcon';
 
 const FriendProfile = () => {
@@ -108,7 +108,7 @@ const FriendProfile = () => {
                                 width: '80px', height: '80px', borderRadius: '50%',
                                 background: 'linear-gradient(135deg, var(--primary-accent), var(--secondary-accent))',
                                 display: 'flex', justifyContent: 'center', alignItems: 'center',
-                                fontSize: '2.5rem', fontWeight: 'bold', color: 'white',
+                                fontSize: '2.5rem', fontWeight: 'bold', color: 'var(--on-accent)',
                                 boxShadow: 'none',
                                 border: 'none',
                                 overflow: 'hidden'
@@ -162,7 +162,7 @@ const FriendProfile = () => {
                         </div>
                         <div>
                             <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem' }}>Current Rank</p>
-                            <h3 style={{ color: rank.ink, fontSize: '1.25rem', margin: 0 }}>{rank.title}</h3>
+                            <h3 style={{ color: rankInk(rank), fontSize: '1.25rem', margin: 0 }}>{rank.title}</h3>
                         </div>
                     </div>
                 </div>

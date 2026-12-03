@@ -81,7 +81,7 @@
 .focus-theme-option { position: relative; cursor: pointer; }
 .focus-theme-option input { position: absolute; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .focus-theme-choice { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 5px 6px; border: 1px solid var(--glass-border); border-radius: 7px; color: var(--text-main); background: var(--glass-bg); font-size: 13px; }
-.focus-theme-swatch { display: grid; place-items: center; width: 19px; height: 19px; flex: none; border-radius: 50%; color: white; background: var(--theme-progress); }
+.focus-theme-swatch { display: grid; place-items: center; width: 19px; height: 19px; flex: none; border-radius: 50%; color: var(--on-accent); background: var(--theme-progress); }
 .focus-theme-option:hover .focus-theme-choice,
 .focus-theme-option input:checked + .focus-theme-choice { background: var(--bg-main); border-color: var(--primary-accent); }
 .focus-theme-option input:focus-visible + .focus-theme-choice { outline: 2px solid var(--primary-accent); outline-offset: 2px; }
@@ -127,7 +127,7 @@ html:has(.focus-timer-dialog[open]) { overflow: hidden; }
 .focus-garden-header p { margin-top: 5px; color: var(--text-muted); font-size: 14px; }
 .focus-garden-filters { display: inline-flex; align-items: center; gap: 3px; padding: 3px; border: 1px solid var(--glass-border); border-radius: 7px; }
 .focus-garden-filters button, .focus-garden-more { min-height: 32px; border: 0; background: transparent; color: var(--primary-accent); padding: 5px 9px; border-radius: 4px; font: 600 13px Outfit, Inter, sans-serif; cursor: pointer; }
-.focus-garden-filters button[aria-pressed="true"] { background: var(--theme-button); color: white; }
+.focus-garden-filters button[aria-pressed="true"] { background: var(--theme-button); color: var(--on-accent); }
 .focus-garden-plants { display: grid; grid-template-columns: repeat(auto-fit, minmax(81px, 1fr)); gap: 12px; list-style: none; margin: 21px 0 5px; }
 .focus-garden-plants li { display: grid; justify-items: center; align-content: start; min-height: 117px; padding: 0 2px 7px; border-bottom: 1px solid var(--glass-border); text-align: center; }
 .focus-garden-plants strong { font-size: 14px; }

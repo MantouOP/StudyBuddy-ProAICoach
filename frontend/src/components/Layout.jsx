@@ -1,19 +1,42 @@
-import React, { useLayoutEffect, useState } from 'react';
+import React, { useLayoutEffect, useState, useSyncExternalStore } from 'react';
 import { Outlet, NavLink, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, Calendar, BrainCircuit, Sprout, PawPrint, LogOut, Trophy, User, Users, Palette } from 'lucide-react';
+import { LayoutDashboard, Calendar, BrainCircuit, Sprout, PawPrint, LogOut, Trophy, User, Users, Palette, Sun, Moon, SunMoon } from 'lucide-react';
 import { auth } from '../firebase';
 import { signOut } from 'firebase/auth';
-import { loadWorkspaceTheme, saveWorkspaceTheme, syncStartupTheme, WORKSPACE_THEMES } from '../utils/workspaceTheme';
+import {
+    loadWorkspaceMode, loadWorkspaceTheme, resolveWorkspaceMode, saveWorkspaceMode, saveWorkspaceTheme,
+    syncStartupMode, syncStartupTheme, WORKSPACE_MODES, WORKSPACE_THEMES,
+} from '../utils/workspaceTheme';
 import './workspace.css';
+
+const MODE_ICONS = { light: Sun, dark: Moon, auto: SunMoon };
+const MODE_HINTS = { light: 'Light', dark: 'Dark', auto: 'Match your device' };
+
+// Whether the device is set to dark, kept current while Auto is on.
+const DARK_QUERY = '(prefers-color-scheme: dark)';
+const subscribeToDeviceMode = (onChange) => {
+    const query = globalThis.matchMedia?.(DARK_QUERY);
+    query?.addEventListener('change', onChange);
+    return () => query?.removeEventListener('change', onChange);
+};
+const devicePrefersDark = () => globalThis.matchMedia?.(DARK_QUERY).matches ?? false;
 
 const Layout = ({ userId }) => {
     const navigate = useNavigate();
     const [theme, setTheme] = useState(() => loadWorkspaceTheme(userId));
     const changeTheme = (id) => setTheme(saveWorkspaceTheme(userId, id));
+    const [mode, setMode] = useState(() => loadWorkspaceMode(userId));
+    const changeMode = (id) => setMode(saveWorkspaceMode(userId, id));
+    const prefersDark = useSyncExternalStore(subscribeToDeviceMode, devicePrefersDark, () => false);
+    const paintedMode = resolveWorkspaceMode(mode, prefersDark);
 
     useLayoutEffect(() => {
         syncStartupTheme(theme);
     }, [theme]);
+
+    useLayoutEffect(() => {
+        syncStartupMode(mode, prefersDark);
+    }, [mode, prefersDark]);
 
     const handleLogout = async () => {
         await signOut(auth);
@@ -21,18 +44,33 @@ const Layout = ({ userId }) => {
     };
 
     return (
-        <div className="app-container study-workspace" data-study-theme={theme}>
+        <div className="app-container study-workspace" data-study-theme={theme} data-study-mode={paintedMode}>
             <aside className="sidebar liquid-glass">
                 <header className="workspace-sidebar-header">
                     <NavLink to="/" end className="workspace-brand">
                         <span className="studybuddy-mark" aria-hidden="true" /> StudyBuddy
                     </NavLink>
-                    <label className="workspace-theme-control" title="Colour theme">
-                        <Palette size={17} aria-hidden="true" />
-                        <select aria-label="Colour theme" value={theme} onChange={(event) => changeTheme(event.target.value)}>
-                            {WORKSPACE_THEMES.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
-                        </select>
-                    </label>
+                    <div className="workspace-appearance">
+                        <label className="workspace-theme-control" title="Colour theme">
+                            <Palette size={17} aria-hidden="true" />
+                            <select aria-label="Colour theme" value={theme} onChange={(event) => changeTheme(event.target.value)}>
+                                {WORKSPACE_THEMES.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
+                            </select>
+                        </label>
+                        <fieldset className="workspace-mode-control">
+                            <legend className="visually-hidden">Light or dark</legend>
+                            {WORKSPACE_MODES.map(({ id, label }) => {
+                                const Icon = MODE_ICONS[id];
+                                return (
+                                    <label key={id} title={MODE_HINTS[id]}>
+                                        <input type="radio" name="workspace-mode" value={id} checked={mode === id} onChange={() => changeMode(id)} />
+                                        <Icon size={15} aria-hidden="true" />
+                                        <span>{label}</span>
+                                    </label>
+                                );
+                            })}
+                        </fieldset>
+                    </div>
                 </header>
 
                 <div className="sidebar-links">
